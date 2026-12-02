@@ -29,11 +29,18 @@ export function countClosed(g: DesignGeometry): number {
   return g.polylines.filter((p) => p.closed).length;
 }
 
-/** Build a standalone SVG document from the real stored geometry. */
+/** Build a standalone SVG document from the real stored geometry.
+ * DISPLAY FLIP: SVG Y points DOWN, CAD Y points UP, so every Y is flipped
+ * around the bounds centre line (y' = miny+maxy−y) — the same flip the
+ * preview SVGs use (scripts/seed_parse.py) — so a downloaded SVG renders
+ * right-side up, exactly as the preview the user saw (cornice at the top).
+ * The viewBox is unchanged (flipped points span the same [miny, maxy]
+ * range). toDxf / toStl are NOT flipped: they must stay CAD-correct. */
 export function toSvg(g: DesignGeometry, opts?: { title?: string; stroke?: string }): string {
   const [minx, miny, maxx, maxy] = g.bounds;
   const w = maxx - minx;
   const h = maxy - miny;
+  const yflip = miny + maxy;
   const pad = Math.max(w, h) * 0.03 + 1;
   const sw = Math.max(w, h) / 600;
   const stroke = opts?.stroke ?? '#111B2B';
@@ -46,7 +53,7 @@ export function toSvg(g: DesignGeometry, opts?: { title?: string; stroke?: strin
     `<rect x="${fmt(minx - pad)}" y="${fmt(miny - pad)}" width="${fmt(w + 2 * pad)}" height="${fmt(h + 2 * pad)}" fill="#F4F1E9"/>`,
   ];
   for (const pl of g.polylines) {
-    const pts = pl.points.map(([x, y]) => `${fmt(x)},${fmt(y)}`).join(' ');
+    const pts = pl.points.map(([x, y]) => `${fmt(x)},${fmt(yflip - y)}`).join(' ');
     if (pl.closed) {
       parts.push(`<polygon points="${pts}" fill="none" stroke="${stroke}" stroke-width="${fmt(sw)}" stroke-linejoin="round"/>`);
     } else {

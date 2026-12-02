@@ -8,6 +8,10 @@ import { logActivity } from '../../../../src/lib/activity';
 // GET /api/designs/:id/export?format=dxf|svg|stl&thickness=18
 // Real files generated from the stored geometry. No fake downloads.
 // Rate limit: 30 exports / minute / IP (best-effort, in-memory; see rate-limit.ts).
+// LOGIN REQUIRED (owner rule, from the first software): public-library
+// downloads are a signed-in feature — guests get 401 and the design page
+// shows a login prompt instead of a bare error. Private designs stay
+// Admin-only (non-admins get the same 404 as an unknown id).
 // STL: closed polylines extruded at `thickness` source units. Source units are
 // UNKNOWN, so the STL header and the UI must say so — never claim mm or inch.
 
@@ -49,14 +53,18 @@ export async function onRequestGet(context: EventContext<Env, any, any>): Promis
   if (!row) {
     return error('Design not found.', 'ডিজাইনটি পাওয়া যায়নি।', 404);
   }
-  let sessionUser: Awaited<ReturnType<typeof getSession>> = null;
+  // Downloads require a signed-in account, for public designs too.
+  // Order matters: a private design answers 404 to everyone but an Admin
+  // (never leak that it exists) — the 401 applies only to PUBLIC designs.
+  const sessionUser: Awaited<ReturnType<typeof getSession>> = await getSession(context.env, context.request);
   if (row.visibility !== 'public') {
     // Private design: signed-in Admin only; everyone else gets the same
     // 404 as an unknown id (never leak that it exists).
-    sessionUser = await getSession(context.env, context.request);
     if (!sessionUser || !sessionUser.isAdmin) {
       return error('Design not found.', 'ডিজাইনটি পাওয়া যায়নি।', 404);
     }
+  } else if (!sessionUser) {
+    return error('Sign in required to download.', 'ডাউনলোড করতে সাইন ইন করুন।', 401);
   }
   let geometry;
   try {
@@ -88,13 +96,9 @@ export async function onRequestGet(context: EventContext<Env, any, any>): Promis
   if (!body || body.length === 0) {
     return error('Export produced an empty file.', 'এক্সপোর্ট খালি ফাইল তৈরি করেছে।', 500);
   }
-  // Log signed-in downloads only; guests may still download (public library).
-  // sessionUser was already resolved above when the design is private;
-  // resolve it here for public designs too.
-  if (!sessionUser) sessionUser = await getSession(context.env, context.request);
-  if (sessionUser) {
-    await logActivity(context.env, sessionUser.id, 'design.download', { designId: id, format });
-  }
+  // Log signed-in downloads. sessionUser was resolved above (a valid
+  // session is now required for every export).
+  await logActivity(context.env, sessionUser.id, 'design.download', { designId: id, format });
   return new Response(body, {
     status: 200,
     headers: {

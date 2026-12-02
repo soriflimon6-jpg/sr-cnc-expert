@@ -71,6 +71,70 @@ export function isPhotoKind(kind: SniffedKind): boolean {
 }
 
 // ---------------------------------------------------------------------------
+// Learning-material sniff allowlist + safe served content-type
+// ---------------------------------------------------------------------------
+
+/** Sniffed kinds a learning-material file may actually be, by extension. */
+export const LEARNING_SNIFF_ALLOWLIST: Record<string, SniffedKind[]> = {
+  '.dxf': ['dxf'],
+  '.svg': ['svg'],
+  '.stl': ['stl-ascii', 'stl-binary'],
+  '.pdf': ['pdf'],
+  '.mp4': ['mp4'],
+  '.jpg': ['jpeg'],
+  '.jpeg': ['jpeg'],
+  '.png': ['png'],
+  '.webp': ['webp'],
+  '.zip': ['zip'],
+};
+
+const SNIFFED_MIME: Record<string, string> = {
+  dxf: 'application/dxf',
+  svg: 'image/svg+xml',
+  'stl-ascii': 'model/stl',
+  'stl-binary': 'model/stl',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+  gif: 'image/gif',
+  pdf: 'application/pdf',
+  zip: 'application/zip',
+  json: 'application/json',
+  mp4: 'video/mp4',
+};
+
+const EXTENSION_MIME: Record<string, string> = {
+  '.dxf': 'application/dxf',
+  '.svg': 'image/svg+xml',
+  '.stl': 'model/stl',
+  '.pdf': 'application/pdf',
+  '.mp4': 'video/mp4',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.zip': 'application/zip',
+  '.json': 'application/json',
+};
+
+/**
+ * Derive the content-type to SERVE a stored file with — from the sniffed
+ * bytes first (ground truth), falling back to the filename extension only
+ * when the bytes are unrecognised and the extension is allowlisted.
+ * The client-supplied stored `mime` is NEVER trusted: a lying mime (e.g.
+ * text/html on an uploaded file) must never be served back.
+ * Anything unrecognised gets application/octet-stream.
+ */
+export function derivedContentType(filename: string, bytes: Uint8Array): string {
+  const sniffed = sniffBytes(bytes);
+  if (sniffed !== 'unknown' && SNIFFED_MIME[sniffed]) return SNIFFED_MIME[sniffed];
+  const i = filename.toLowerCase().lastIndexOf('.');
+  const ext = i >= 0 ? filename.toLowerCase().slice(i) : '';
+  return EXTENSION_MIME[ext] ?? 'application/octet-stream';
+}
+
+// ---------------------------------------------------------------------------
 // SVG
 // ---------------------------------------------------------------------------
 

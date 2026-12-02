@@ -43,5 +43,12 @@ export async function onRequestPost(context: EventContext<Env, any, any>): Promi
     );
   }
   await logActivity(context.env, checked.user.id, 'backup.restored', { counts: result.counts });
-  return json({ ok: true, counts: result.counts, skippedTables: result.skippedTables, strippedSecrets: result.strippedSecrets });
+  return json({
+    ok: true,
+    counts: result.counts,
+    skippedTables: result.skippedTables,
+    strippedSecrets: result.strippedSecrets,
+    restoredFiles: result.restoredFiles,
+    skippedFiles: result.skippedFiles,
+  });
 }

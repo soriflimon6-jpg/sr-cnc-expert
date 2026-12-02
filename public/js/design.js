@@ -85,6 +85,29 @@
     });
   });
 
+  // Downloads are a signed-in feature (server returns 401 for guests).
+  // Resolve the viewer once at load: a guest who clicks a download link
+  // gets a login prompt here instead of a bare 401 / failed download.
+  // (i18n.js is owned by the landing worker — no new keys added; the
+  // prompt below is a short inline literal, same wording in both langs.)
+  let loggedIn = false;
+  (async () => {
+    try {
+      loggedIn = !!(window.SR_AUTH && (await window.SR_AUTH.me()));
+    } catch (e) { loggedIn = false; }
+  })();
+  function showLoginPrompt() {
+    dlMsg.innerHTML = '';
+    const a = document.createElement('a');
+    a.href = '/login.html';
+    a.textContent = window.SR_T('auth.sign.in.link');
+    dlMsg.appendChild(a);
+    dlMsg.appendChild(document.createTextNode(
+      window.SR_LANG === 'bn' ? ' — ডাউনলোড করতে সাইন ইন করুন।' : ' — sign in to download.',
+    ));
+    dlMsg.className = 'msg err';
+  }
+
   // Offline rule (owner): downloads are blocked while offline, with a
   // Bengali message. Plain <a download> links would otherwise fail with
   // a bare browser error page.
@@ -95,6 +118,9 @@
         ev.preventDefault();
         dlMsg.textContent = window.SR_T('common.offline.download');
         dlMsg.className = 'msg err';
+      } else if (!loggedIn) {
+        ev.preventDefault();
+        showLoginPrompt();
       } else {
         dlMsg.textContent = '';
         dlMsg.className = 'msg';

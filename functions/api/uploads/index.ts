@@ -1,14 +1,25 @@
 import type { Env } from '../../../src/lib/env';
-import { error, json } from '../../../src/lib/env';
+import { error, json, clientIp } from '../../../src/lib/env';
 import { requireUser } from '../../../src/lib/auth';
 import { newId } from '../../../src/lib/crypto';
 import { UPLOAD_LIMITS, validateUploadFile } from '../../../src/lib/validation';
 import { parseDxf, dxfToGeometry } from '../../../src/lib/dxf-parse';
-import { isPhotoKind, parseStl, parseSvg, sniffBytes } from '../../../src/lib/file-parse';
+import { isPhotoKind, parseStl, parseSvg, sniffBytes, LEARNING_SNIFF_ALLOWLIST } from '../../../src/lib/file-parse';
 import { insertDesignRow, inferCategoryFromFilename, isValidCategory, newDesignId } from '../../../src/lib/catalog';
 import { logActivity } from '../../../src/lib/activity';
 import { tryLearnFromUpload } from '../../../src/lib/learn-bridge';
 import { restoreBackup } from '../../../src/lib/backup';
+import { checkRateLimit, pruneBuckets } from '../../../src/lib/rate-limit';
+
+// Per-user upload quota (enforced server-side, before any file is stored):
+//   max 50 files AND max 500 MB total per user (all kinds, all time).
+//   Count quota -> 429, bytes quota -> 413, both with a clear message.
+//   Admins included: the quota caps runaway BLOB growth in D1 for everyone.
+// Per-user / per-IP upload rate limit: 10 uploads / 10 minutes per user,
+// 30 uploads / 10 minutes per IP. NOTE: this reuses the in-memory
+// rate-limit helpers — best-effort only, it does not survive across
+// Workers isolates (same caveat as the export limiter; the quota above is
+// the durable D1-backed guard).
 
 // /api/uploads — multipart/form-data uploads (Phase 4).
 //
@@ -52,6 +63,44 @@ export async function onRequestPost(context: EventContext<Env, any, any>): Promi
   if ('response' in checked) return checked.response;
   const { env } = context;
   const user = checked.user;
+
+  // ---- Upload rate limit (per user + per IP, in-memory, best-effort) ----
+  pruneBuckets();
+  const ip = clientIp(context.request);
+  const rlUser = checkRateLimit(`upload:user:${user.id}`, 10, 600);
+  if (!rlUser.allowed) {
+    return error(
+      `Too many uploads. Try again in ${rlUser.retryAfterSeconds ?? 600} seconds.`,
+      `অনেক বেশি আপলোড হয়েছে। ${rlUser.retryAfterSeconds ?? 600} সেকেন্ড পরে আবার চেষ্টা করুন।`,
+      429,
+    );
+  }
+  const rlIp = checkRateLimit(`upload:ip:${ip}`, 30, 600);
+  if (!rlIp.allowed) {
+    return error(
+      `Too many uploads from this network. Try again in ${rlIp.retryAfterSeconds ?? 600} seconds.`,
+      `এই নেটওয়ার্ক থেকে অনেক বেশি আপলোড হয়েছে। ${rlIp.retryAfterSeconds ?? 600} সেকেন্ড পরে আবার চেষ্টা করুন।`,
+      429,
+    );
+  }
+
+  // ---- Per-user quota: max 50 files / 500 MB total (D1-backed) ----------
+  const MAX_FILES_PER_USER = 50;
+  const MAX_BYTES_PER_USER = 500 * 1024 * 1024;
+  const quota = await env.DB.prepare(
+    'SELECT COUNT(*) AS n, COALESCE(SUM(size_bytes), 0) AS total FROM user_files WHERE user_id = ?',
+  )
+    .bind(user.id)
+    .first<{ n: number; total: number }>();
+  const usedFiles = quota?.n ?? 0;
+  const usedBytes = quota?.total ?? 0;
+  if (usedFiles >= MAX_FILES_PER_USER) {
+    return error(
+      `Upload quota reached: you already have ${usedFiles} files (max ${MAX_FILES_PER_USER}). Delete an old file or ask the Admin for help.`,
+      `আপলোডের সীমা শেষ: আপনার ${usedFiles}টি ফাইল আছে (সর্বোচ্চ ${MAX_FILES_PER_USER}টি)। পুরোনো ফাইল মুছে ফেলুন বা অ্যাডমিনকে জানান।`,
+      429,
+    );
+  }
 
   let form: FormData;
   try {
@@ -99,6 +148,14 @@ export async function onRequestPost(context: EventContext<Env, any, any>): Promi
   if (bytes.length > UPLOAD_LIMITS.ADMIN_MAX_BYTES) {
     return error('File is larger than 200 MB.', 'ফাইলটি ২০০ MB-এর বেশি।', 400);
   }
+  // Bytes quota: this file must fit inside the user's remaining 500 MB.
+  if (usedBytes + bytes.length > MAX_BYTES_PER_USER) {
+    return error(
+      `Upload quota reached: this file would exceed your 500 MB total storage (used ${Math.round(usedBytes / 1048576)} MB). Delete an old file or ask the Admin for help.`,
+      `আপলোডের সীমা শেষ: এই ফাইলসহ আপনার মোট ৫০০ MB ছাড়িয়ে যাবে (ব্যবহৃত ${Math.round(usedBytes / 1048576)} MB)। পুরোনো ফাইল মুছে ফেলুন বা অ্যাডমিনকে জানান।`,
+      413,
+    );
+  }
   const sniffed = sniffBytes(bytes);
 
   // A photo is never a design file, whatever its extension claims.
@@ -130,6 +187,16 @@ export async function onRequestPost(context: EventContext<Env, any, any>): Promi
   }
 
   if (user.isAdmin && kind === 'learning') {
+    // Learning material is sniffed like every other kind: the extension
+    // must match the real bytes (a JPEG renamed .pdf is rejected).
+    const allowed = LEARNING_SNIFF_ALLOWLIST[ext];
+    if (!allowed || !allowed.includes(sniffed)) {
+      return error(
+        `That file is not a real ${ext || 'learning'} file (contents do not match the extension).`,
+        'ফাইলের ভেতরের তথ্য এক্সটেনশনের সঙ্গে মিলছে না — আসল ফাইল দিন।',
+        400,
+      );
+    }
     const id = newId();
     await env.DB.prepare(
       `INSERT INTO user_files (id, user_id, kind, filename, mime, size_bytes, data, visibility)
@@ -170,7 +237,7 @@ export async function onRequestPost(context: EventContext<Env, any, any>): Promi
         .bind(id, user.id, filename, f.type || null, bytes.length, bytes)
         .run();
       await logActivity(env, user.id, 'backup.restored', { fileId: id, counts: restored.counts });
-      return json({ ok: true, restored: restored.counts, skippedTables: restored.skippedTables, fileId: id }, 201);
+      return json({ ok: true, restored: restored.counts, skippedTables: restored.skippedTables, restoredFiles: restored.restoredFiles, skippedFiles: restored.skippedFiles, fileId: id }, 201);
     }
     if (ext === '.zip') {
       const id = newId();

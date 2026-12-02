@@ -6,7 +6,9 @@ import { logActivity } from '../../../src/lib/activity';
 
 // GET /api/admin/backup — Admin + PIN-unlocked only.
 // Full JSON dump as a download. NEVER contains password_hash or
-// admin_pin_hash; user_files are metadata only (no BLOBs).
+// admin_pin_hash. user_files metadata is in `tables`; file contents are
+// in `files` (base64, 5 MB per file / 25 MB total guards) and files over
+// the guards are listed in `excludedFiles` — see src/lib/backup.ts.
 export async function onRequestGet(context: EventContext<Env, any, any>): Promise<Response> {
   const checked = await requireAdminUnlocked(context.env, context.request);
   if ('response' in checked) return checked.response;

@@ -10,8 +10,8 @@
 // This page owns the language toggle (see /js/auth.js).
 window.SR_LANG_TOGGLE_OWNED = true;
 
-var ADMIN_LANG = window.SR_LANG || localStorage.getItem('sr-cnc-lang') || 'bn';
-if (ADMIN_LANG !== 'bn' && ADMIN_LANG !== 'en') ADMIN_LANG = 'bn';
+var ADMIN_LANG = window.SR_LANG || localStorage.getItem('sr-cnc-lang') || 'en';
+if (ADMIN_LANG !== 'bn' && ADMIN_LANG !== 'en') ADMIN_LANG = 'en';
 // Read from the consolidated table (public/js/i18n.js).
 function T(key) {
   return (typeof window.SR_T === 'function') ? window.SR_T(key) : key;
@@ -140,6 +140,22 @@ async function publishDesign(id, btn) {
   }
 }
 
+// Unpublish: the learned publish endpoint accepts visibility 'private'
+// too — the publish-only /api/admin/designs/:id/publish endpoint is NOT
+// used (and is left publish-only). Labels are inline literals: i18n.js
+// is owned by the landing worker, so no new keys were added there.
+async function unpublishDesign(id, btn) {
+  await api('/api/admin/learned/' + encodeURIComponent(id) + '/publish', {
+    method: 'POST',
+    headers: headers(),
+    body: JSON.stringify({ visibility: 'private' }),
+  });
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = ADMIN_LANG === 'bn' ? 'অপ্রকাশ করা হয়েছে।' : 'Unpublished.';
+  }
+}
+
 function queueItem(d, learnedFrom) {
   var div = el('div', 'item');
   var name = (ADMIN_LANG === 'bn' ? (d.name_bn || d.nameBn) : (d.name_en || d.nameEn)) || d.id;
@@ -167,6 +183,24 @@ function queueItem(d, learnedFrom) {
     }
   });
   row.appendChild(btn);
+  // Defensive: queue items are private by construction, but if a public
+  // design ever reaches this list it gets an Unpublish button too.
+  if (d.visibility === 'public') {
+    var unpub = el('button', 'btn small danger', ADMIN_LANG === 'bn' ? 'অপ্রকাশ করুন' : 'Unpublish');
+    unpub.type = 'button';
+    unpub.addEventListener('click', async function () {
+      unpub.disabled = true;
+      try {
+        await unpublishDesign(d.id || d.designId, unpub);
+        await loadQueue();
+      } catch (e) {
+        unpub.disabled = false;
+        unpub.textContent = ADMIN_LANG === 'bn' ? 'অপ্রকাশ করুন' : 'Unpublish';
+        showMsg(unlockMsg, e.message, false);
+      }
+    });
+    row.appendChild(unpub);
+  }
   div.appendChild(row);
   return div;
 }
@@ -225,6 +259,23 @@ async function loadLearned() {
       var row = el('div', 'btn-row');
       row.appendChild(el('span', 'pill ' + (l.visibility === 'public' ? 'public' : 'private'),
         l.visibility === 'public' ? T('admin.public') : T('admin.private')));
+      if (l.visibility === 'public') {
+        var unpub = el('button', 'btn small danger', ADMIN_LANG === 'bn' ? 'অপ্রকাশ করুন' : 'Unpublish');
+        unpub.type = 'button';
+        unpub.addEventListener('click', async function () {
+          unpub.disabled = true;
+          try {
+            await unpublishDesign(l.designId, unpub);
+            await loadQueue();
+            await loadLearned();
+          } catch (e) {
+            unpub.disabled = false;
+            unpub.textContent = ADMIN_LANG === 'bn' ? 'অপ্রকাশ করুন' : 'Unpublish';
+            showMsg(unlockMsg, e.message, false);
+          }
+        });
+        row.appendChild(unpub);
+      }
       list.appendChild(div);
       div.appendChild(row);
     });

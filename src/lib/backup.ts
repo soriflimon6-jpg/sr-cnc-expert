@@ -1,9 +1,15 @@
-// Backup export / restore (Phase 4). Shared by the Admin backup endpoints
-// and by the Admin backup-restore upload kind.
+// Backup export / restore (Phase 4, BLOB support added Phase 6).
+// Shared by the Admin backup endpoints and by the Admin backup-restore
+// upload kind.
 // SECURITY: the dump NEVER contains password_hash (users) or admin_pin_hash
 // (settings), and restore strips those keys even if a hand-edited dump
-// contains them. user_files are exported as metadata only — no BLOBs — and
-// restore never writes file data.
+// contains them.
+// FILE BLOBS: user_files rows are exported as metadata in `tables` AND
+// their contents are included in `files` as base64 — with guards: a file
+// over 5 MB each, or past a 25 MB total BLOB cap, is NOT embedded; it is
+// listed in `excludedFiles` with its metadata + reason, and restore
+// reports it as skipped (never silently dropped). Restore writes back
+// exactly the bytes that are present and reports what was skipped.
 // RESTORE SEMANTICS: INSERT ... ON CONFLICT(pk) DO UPDATE SET <only the
 // columns present in the row>. This is idempotent AND safe: unlike
 // INSERT OR REPLACE it never DELETEs the old row, so it cannot cascade away
@@ -12,7 +18,11 @@
 // construction, stays untouched on the live account).
 import type { Env } from './env';
 
-export const BACKUP_VERSION = 1;
+export const BACKUP_VERSION = 2;
+
+// File-BLOB guards for backup export/restore (see header comment).
+export const BACKUP_FILE_MAX_BYTES = 5 * 1024 * 1024; // 5 MB per file
+export const BACKUP_BLOBS_TOTAL_MAX_BYTES = 25 * 1024 * 1024; // 25 MB of BLOB data per backup
 
 const COLUMNS: Record<string, string[]> = {
   users: ['id', 'email', 'username', 'display_name', 'phone', 'is_admin', 'created_at', 'updated_at'],
@@ -58,6 +68,26 @@ export interface BackupDump {
   version: number;
   exportedAt: string;
   tables: Record<string, Record<string, unknown>[]>;
+  /** File contents present in this backup (base64). user_files metadata lives in tables. */
+  files?: { id: string; dataBase64: string }[];
+  /** Files whose contents were NOT embedded (over the guards), with metadata + reason. */
+  excludedFiles?: { id: string; filename: string; sizeBytes: number; reason: string }[];
+}
+
+function bytesToBase64(bytes: Uint8Array): string {
+  let bin = '';
+  const CHUNK = 0x8000;
+  for (let i = 0; i < bytes.length; i += CHUNK) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
+  }
+  return btoa(bin);
+}
+
+function base64ToBytes(b64: string): Uint8Array {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
 }
 
 export async function exportBackup(env: Env): Promise<BackupDump> {
@@ -70,11 +100,41 @@ export async function exportBackup(env: Env): Promise<BackupDump> {
   // users: password_hash is excluded by the column list above by construction.
   // settings: drop the admin_pin_hash row even though the column list is safe.
   tables.settings = (tables.settings ?? []).filter((r) => r.key !== 'admin_pin_hash');
+  // File BLOBs, with the per-file (5 MB) and total (25 MB) guards.
+  const files: { id: string; dataBase64: string }[] = [];
+  const excludedFiles: { id: string; filename: string; sizeBytes: number; reason: string }[] = [];
+  const { results: fileRows } = await env.DB.prepare(
+    'SELECT id, filename, size_bytes, data FROM user_files',
+  ).all();
+  let blobTotal = 0;
+  for (const r of (fileRows ?? []) as Record<string, unknown>[]) {
+    const id = String(r.id);
+    const filename = String(r.filename ?? '');
+    const data = r.data as ArrayBuffer | Uint8Array | null;
+    const sizeBytes = typeof r.size_bytes === 'number' ? r.size_bytes : data ? (data as ArrayBuffer).byteLength : 0;
+    if (!data || sizeBytes === 0) {
+      excludedFiles.push({ id, filename, sizeBytes, reason: 'file has no stored data' });
+      continue;
+    }
+    if (sizeBytes > BACKUP_FILE_MAX_BYTES) {
+      excludedFiles.push({ id, filename, sizeBytes, reason: `file over the ${BACKUP_FILE_MAX_BYTES / 1048576} MB per-file backup limit` });
+      continue;
+    }
+    if (blobTotal + sizeBytes > BACKUP_BLOBS_TOTAL_MAX_BYTES) {
+      excludedFiles.push({ id, filename, sizeBytes, reason: `backup file-data cap of ${BACKUP_BLOBS_TOTAL_MAX_BYTES / 1048576} MB reached` });
+      continue;
+    }
+    const bytes = data instanceof Uint8Array ? data : new Uint8Array(data as ArrayBuffer);
+    files.push({ id, dataBase64: bytesToBase64(bytes) });
+    blobTotal += sizeBytes;
+  }
   return {
     app: 'SR CNC EXPERT',
     version: BACKUP_VERSION,
     exportedAt: new Date().toISOString(),
     tables,
+    files,
+    excludedFiles,
   };
 }
 
@@ -83,6 +143,10 @@ export interface RestoreResult {
   counts: Record<string, number>;
   skippedTables: string[];
   strippedSecrets: number;
+  /** File BLOBs whose bytes were written back. */
+  restoredFiles: number;
+  /** Files present in the dump manifest but NOT restored, with reasons. */
+  skippedFiles: { id: string; reason: string }[];
 }
 
 /** Validate + restore a dump. Returns per-table row counts. Throws on bad shape. */
@@ -96,6 +160,7 @@ export async function restoreBackup(env: Env, dump: unknown): Promise<RestoreRes
   const counts: Record<string, number> = {};
   const skippedTables: string[] = [];
   let strippedSecrets = 0;
+  const restoredUserFileIds = new Set<string>();
 
   for (const [table, rowsRaw] of Object.entries(tables)) {
     if (!(table in COLUMNS)) {
@@ -138,6 +203,65 @@ export async function restoreBackup(env: Env, dump: unknown): Promise<RestoreRes
     }
     if (stmts.length > 0) await env.DB.batch(stmts);
     counts[table] = count;
+    if (table === 'user_files') {
+      for (const rowRaw of rowsRaw as Record<string, unknown>[]) {
+        if (rowRaw && typeof rowRaw === 'object' && typeof rowRaw[pk] === 'string') {
+          restoredUserFileIds.add(rowRaw[pk] as string);
+        }
+      }
+    }
   }
-  return { ok: true, counts, skippedTables, strippedSecrets };
+  // ---- File BLOBs: write back the bytes that are present in the dump. ---
+  // v1 dumps have no `files` array (metadata-only) — nothing to restore,
+  // and that is reported, not hidden: every manifest exclusion is listed.
+  let restoredFiles = 0;
+  const skippedFiles: { id: string; reason: string }[] = [];
+  const dumpFiles = (d as { files?: unknown }).files;
+  if (Array.isArray(dumpFiles)) {
+    let blobTotal = 0;
+    for (const fRaw of dumpFiles) {
+      const f = fRaw as { id?: unknown; dataBase64?: unknown };
+      const id = typeof f?.id === 'string' ? f.id : '';
+      if (!id || typeof f?.dataBase64 !== 'string') {
+        skippedFiles.push({ id, reason: 'malformed file entry in backup' });
+        continue;
+      }
+      if (!restoredUserFileIds.has(id)) {
+        skippedFiles.push({ id, reason: 'no user_files metadata row for this file in the backup' });
+        continue;
+      }
+      let bytes: Uint8Array;
+      try {
+        bytes = base64ToBytes(f.dataBase64);
+      } catch {
+        skippedFiles.push({ id, reason: 'file data is not valid base64' });
+        continue;
+      }
+      if (bytes.length > BACKUP_FILE_MAX_BYTES) {
+        skippedFiles.push({ id, reason: `file over the ${BACKUP_FILE_MAX_BYTES / 1048576} MB per-file backup limit` });
+        continue;
+      }
+      if (blobTotal + bytes.length > BACKUP_BLOBS_TOTAL_MAX_BYTES) {
+        skippedFiles.push({ id, reason: `backup file-data cap of ${BACKUP_BLOBS_TOTAL_MAX_BYTES / 1048576} MB reached` });
+        continue;
+      }
+      await env.DB.prepare('UPDATE user_files SET data = ? WHERE id = ?').bind(bytes, id).run();
+      blobTotal += bytes.length;
+      restoredFiles += 1;
+    }
+  }
+  // Files the export manifest says were excluded (over the guards / no
+  // data) are reported as skipped so the Admin sees exactly what did NOT
+  // come back — never silently dropped.
+  const excluded = (d as { excludedFiles?: unknown }).excludedFiles;
+  if (Array.isArray(excluded)) {
+    for (const eRaw of excluded) {
+      const e = eRaw as { id?: unknown; reason?: unknown };
+      skippedFiles.push({
+        id: typeof e?.id === 'string' ? e.id : '',
+        reason: typeof e?.reason === 'string' ? e.reason : 'excluded from backup',
+      });
+    }
+  }
+  return { ok: true, counts, skippedTables, strippedSecrets, restoredFiles, skippedFiles };
 }
