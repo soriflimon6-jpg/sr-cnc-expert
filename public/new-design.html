@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SR CNC EXPERT — নতুন ডিজাইন বানান</title>
+  <meta name="description" content="SR CNC EXPERT — build a new design from measurements or a learned style. Photo-to-design is not available yet.">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" href="/assets/brand/favicon.png">
+  <meta name="theme-color" content="#111B2B">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="/"><img class="logo" src="/assets/brand/logo-final.webp" alt="SR CNC EXPERT logo"></a>
+    <div>
+      <a class="brand-name" href="/">SR CNC EXPERT</a>
+      <div class="brand-sub">AI-Powered Furniture Design &amp; CNC Engineering</div>
+    </div>
+    <div class="spacer"></div>
+    <a class="nav-link" href="/" data-i18n="nav.home">হোম</a>
+    <a class="nav-link" href="/library">ডিজাইন লাইব্রেরি</a>
+    <button class="lang-toggle" id="langToggle" type="button">English</button>
+  </header>
+
+  <main class="wrap">
+    <h1 class="page-title">নতুন ডিজাইন বানান</h1>
+    <p class="page-sub">মাপ দিয়ে বানান, অথবা শেখা ধাঁচে বানান। নতুন ডিজাইন প্রথমে প্রাইভেট থাকে — অ্যাডমিন প্রকাশ করলে লাইব্রেরিতে দেখা যাবে।</p>
+
+    <p id="guestNote" hidden>ডিজাইন বানাতে <a href="/login.html">সাইন ইন করুন</a>।</p>
+
+    <div id="forms" hidden>
+      <section class="form-panel">
+        <h2>১. মাপ দিয়ে বানান</h2>
+        <form id="measureForm">
+          <div class="toolbar">
+            <div style="flex:1;min-width:120px">
+              <label class="field" for="mWidth">প্রস্থ</label>
+              <input class="field" id="mWidth" type="number" min="1" step="any" placeholder="যেমন: 1800" required>
+            </div>
+            <div style="flex:1;min-width:120px">
+              <label class="field" for="mHeight">উচ্চতা</label>
+              <input class="field" id="mHeight" type="number" min="1" step="any" placeholder="যেমন: 2000" required>
+            </div>
+            <div style="flex:1;min-width:120px">
+              <label class="field" for="mUnit">একক</label>
+              <select class="field" id="mUnit">
+                <option value="unknown">অজানা</option>
+                <option value="mm">mm</option>
+                <option value="inch">inch</option>
+              </select>
+            </div>
+            <div style="flex:1;min-width:120px">
+              <label class="field" for="mCategory">ক্যাটাগরি</label>
+              <select class="field" id="mCategory">
+                <option value="khat">খাট</option>
+                <option value="almari">আলমারি</option>
+                <option value="dressing">ড্রেসিং টেবিল</option>
+                <option value="kabinet">ক্যাবিনেট</option>
+                <option value="karniss">কার্নিশ</option>
+                <option value="showcase">শোকেস</option>
+                <option value="wordoff">ওয়ার্ডরোব</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-row"><button class="btn" type="submit">মাপে ডিজাইন বানান</button></div>
+          <p class="msg" id="measureMsg"></p>
+        </form>
+      </section>
+
+      <section class="form-panel">
+        <h2>২. শেখা ধাঁচে বানান</h2>
+        <p class="muted" id="ratioRef">শেখা অনুপাত লোড হচ্ছে…</p>
+        <form id="learnedForm">
+          <label class="field" for="lSource">মূল ডিজাইন বেছে নিন</label>
+          <select class="field" id="lSource"><option value="">— ক্যাটাগরির প্রথম ডিজাইন ব্যবহার হবে —</option></select>
+          <div class="toolbar">
+            <div style="flex:1;min-width:120px">
+              <label class="field" for="lWidth">নতুন প্রস্থ</label>
+              <input class="field" id="lWidth" type="number" min="1" step="any" placeholder="যেমন: 1800" required>
+            </div>
+            <div style="flex:1;min-width:120px">
+              <label class="field" for="lHeight">নতুন উচ্চতা</label>
+              <input class="field" id="lHeight" type="number" min="1" step="any" placeholder="যেমন: 2000" required>
+            </div>
+            <div style="flex:1;min-width:120px">
+              <label class="field" for="lUnit">একক</label>
+              <select class="field" id="lUnit">
+                <option value="unknown">অজানা</option>
+                <option value="mm">mm</option>
+                <option value="inch">inch</option>
+              </select>
+            </div>
+            <div style="flex:1;min-width:120px">
+              <label class="field" for="lCategory">ক্যাটাগরি</label>
+              <select class="field" id="lCategory">
+                <option value="khat">খাট</option>
+                <option value="almari">আলমারি</option>
+                <option value="dressing">ড্রেসিং টেবিল</option>
+                <option value="kabinet">ক্যাবিনেট</option>
+                <option value="karniss">কার্নিশ</option>
+                <option value="showcase">শোকেস</option>
+                <option value="wordoff">ওয়ার্ডরোব</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-row"><button class="btn" type="submit">শেখা ধাঁচে ডিজাইন বানান</button></div>
+          <p class="msg" id="learnedMsg"></p>
+        </form>
+      </section>
+
+      <section class="form-panel">
+        <h2>৩. ছবি থেকে বানান</h2>
+        <p class="muted">ছবি থেকে ডিজাইন এখনো আসেনি — সফটওয়্যার এখনো ছবি দেখে ডিজাইন বানাতে পারে না। মাপ দিয়ে বা শেখা ধাঁচে বানান।</p>
+        <div class="btn-row"><button class="btn" type="button" disabled>ছবি থেকে ডিজাইন (এখনো আসেনি)</button></div>
+      </section>
+
+      <section class="admin-section" id="resultSection" hidden>
+        <h2>বানানো ডিজাইন</h2>
+        <div class="list" id="resultList"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap cols">
+      <div>
+        <strong>SR CNC EXPERT</strong><br>
+        <span>সব ডিজাইন মালিকের নিজস্ব। একক অজানা ফাইলের মাপ যাচাই না করে CNC মেশিনে চালাবেন না।</span>
+      </div>
+      <div>
+        <span>Phase 4 — ড্যাশবোর্ড, আপলোড ও অ্যাডমিন প্যানেল</span><br>
+        <span class="small">PRECISION • CREATIVITY • INNOVATION</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/auth-i18n-fix.js"></script>
+  <script src="/js/new-design.js"></script>
+</body>
+</html>

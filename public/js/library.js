@@ -1,5 +1,8 @@
-// SR CNC EXPERT — Phase 1 library page.
-// Fetches the public library from /api/designs; renders cards from real data.
+// SR CNC EXPERT — library page (Phase 4).
+// Moved here from public/js/app.js when the grid left the home page:
+// same behaviour — public library from /api/designs, cards, category chips,
+// search (খাট -> 8), counts, BN/EN toggle, detail links to /design?id=.
+// New: ?category=almari in the URL pre-selects that category.
 (function () {
   'use strict';
   let allDesigns = [];
@@ -12,6 +15,12 @@
   const chipsEl = document.getElementById('chips');
   const searchEl = document.getElementById('search');
   const langBtn = document.getElementById('langToggle');
+
+  // ?category=almari pre-selects the category filter.
+  try {
+    const cat = new URLSearchParams(window.location.search).get('category') || '';
+    if (/^[a-z_]+$/.test(cat)) activeCategory = cat;
+  } catch (e) { /* no URL params — show all */ }
 
   function fmtNum(n) {
     return window.SR_LANG === 'bn' ? String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[+d]) : String(n);

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SR CNC EXPERT — আমার প্রজেক্ট</title>
+  <meta name="description" content="SR CNC EXPERT — your projects and uploaded files.">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" href="/assets/brand/favicon.png">
+  <meta name="theme-color" content="#111B2B">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="/"><img class="logo" src="/assets/brand/logo-final.webp" alt="SR CNC EXPERT logo"></a>
+    <div>
+      <a class="brand-name" href="/">SR CNC EXPERT</a>
+      <div class="brand-sub">AI-Powered Furniture Design &amp; CNC Engineering</div>
+    </div>
+    <div class="spacer"></div>
+    <a class="nav-link" href="/" data-i18n="nav.home">হোম</a>
+    <a class="nav-link" href="/library">ডিজাইন লাইব্রেরি</a>
+    <button class="lang-toggle" id="langToggle" type="button">English</button>
+  </header>
+
+  <main class="wrap">
+    <h1 class="page-title">আমার প্রজেক্ট</h1>
+    <p class="page-sub">আপনার প্রজেক্ট ও আপলোড করা ফাইল — শুধু আপনিই দেখতে পারবেন (অ্যাডমিন ছাড়া)।</p>
+
+    <p id="guestNote" hidden>প্রজেক্ট দেখতে <a href="/login.html">সাইন ইন করুন</a>।</p>
+
+    <section class="form-panel" id="createSection" hidden>
+      <h2>নতুন প্রজেক্ট</h2>
+      <form id="createForm">
+        <label class="field" for="pName">প্রজেক্টের নাম</label>
+        <input class="field" id="pName" type="text" maxlength="200" placeholder="যেমন: বেডরুমের খাট" required>
+        <label class="field" for="pDesign">ডিজাইন (ঐচ্ছিক)</label>
+        <select class="field" id="pDesign"><option value="">— কোনো ডিজাইন নয় —</option></select>
+        <div class="toolbar">
+          <div style="flex:1;min-width:120px">
+            <label class="field" for="pLength">দৈর্ঘ্য</label>
+            <input class="field" id="pLength" type="number" min="1" step="any" placeholder="যেমন: 1800">
+          </div>
+          <div style="flex:1;min-width:120px">
+            <label class="field" for="pWidth">প্রস্থ</label>
+            <input class="field" id="pWidth" type="number" min="1" step="any" placeholder="যেমন: 1500">
+          </div>
+          <div style="flex:1;min-width:120px">
+            <label class="field" for="pThickness">পুরুত্ব</label>
+            <input class="field" id="pThickness" type="number" min="1" step="any" placeholder="যেমন: 18">
+          </div>
+          <div style="flex:1;min-width:120px">
+            <label class="field" for="pUnit">একক</label>
+            <select class="field" id="pUnit">
+              <option value="unknown">অজানা</option>
+              <option value="mm">mm</option>
+              <option value="inch">inch</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-row"><button class="btn" type="submit">প্রজেক্ট বানান</button></div>
+        <p class="msg" id="createMsg"></p>
+      </form>
+    </section>
+
+    <section class="admin-section" id="listSection" hidden>
+      <h2>প্রজেক্টের তালিকা</h2>
+      <div class="list" id="projectList"></div>
+      <p class="muted" id="projectEmpty" hidden>এখনো কোনো প্রজেক্ট নেই।</p>
+    </section>
+
+    <section class="admin-section" id="filesSection" hidden>
+      <h2>আমার আপলোড করা ফাইল</h2>
+      <div class="list" id="fileList"></div>
+      <p class="muted" id="fileEmpty" hidden>এখনো কোনো ফাইল আপলোড করা হয়নি। <a href="/upload.html">আপলোড করুন</a>।</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap cols">
+      <div>
+        <strong>SR CNC EXPERT</strong><br>
+        <span>সব ডিজাইন মালিকের নিজস্ব। একক অজানা ফাইলের মাপ যাচাই না করে CNC মেশিনে চালাবেন না।</span>
+      </div>
+      <div>
+        <span>Phase 4 — ড্যাশবোর্ড, আপলোড ও অ্যাডমিন প্যানেল</span><br>
+        <span class="small">PRECISION • CREATIVITY • INNOVATION</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/auth-i18n-fix.js"></script>
+  <script src="/js/projects.js"></script>
+</body>
+</html>

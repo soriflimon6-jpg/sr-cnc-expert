@@ -224,3 +224,68 @@ footer .cols { display: grid; gap: 16px; }
 .small { font-size: 13px; }
 .error-box { background: #fdeeee; border: 1px solid var(--error); color: #7a1f1f; border-radius: 8px; padding: 12px 14px; }
 .loading { color: var(--muted); padding: 24px 0; }
+
+/* ---- Phase 4: home actions, offline, contact, admin ---- */
+.net-status { font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--gold); color: var(--silver); white-space: nowrap; }
+.net-status.online { color: #7ed3a5; border-color: #27865A; }
+.net-status.offline { color: #f0b27a; border-color: var(--warning); }
+.offline-banner {
+  display: none; background: #fdf3e3; border-bottom: 2px solid var(--warning);
+  color: #7a5410; text-align: center; padding: 10px 14px; font-size: 15px; font-weight: 600;
+}
+.offline-banner.show { display: block; }
+.home-actions { display: grid; gap: 12px; margin: 20px 0; }
+@media (min-width: 640px) { .home-actions { grid-template-columns: 1fr 1fr; } }
+.big-btn {
+  display: flex; flex-direction: column; gap: 2px; align-items: flex-start;
+  background: var(--navy); color: var(--white); border: 2px solid var(--gold);
+  border-radius: 12px; padding: 18px; text-decoration: none; cursor: pointer;
+  font-family: inherit; text-align: left;
+}
+.big-btn:hover { background: var(--graphite); }
+.big-btn .t { font-size: 20px; font-weight: 700; color: var(--gold); }
+.big-btn .s { font-size: 14px; color: var(--silver); }
+.big-btn.gold { background: var(--gold); border-color: var(--gold); }
+.big-btn.gold .t { color: var(--navy); }
+.big-btn.gold .s { color: var(--graphite); }
+.contact-card {
+  background: var(--navy); border: 2px solid var(--gold); border-radius: 12px;
+  padding: 18px; margin: 24px 0; color: var(--silver);
+}
+.contact-card h2, .contact-card h3 { color: var(--gold); margin-top: 0; }
+.contact-card a { color: var(--silver); }
+.contact-card .btn-row .btn { flex: 1; min-width: 140px; }
+.form-panel { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 16px 0; }
+.form-panel h2 { margin-top: 0; font-size: 22px; }
+textarea.field {
+  width: 100%; padding: 10px 12px; font-family: inherit; font-size: 16px;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--white); margin-top: 4px;
+  min-height: 80px; resize: vertical;
+}
+.msg { margin-top: 10px; font-size: 15px; }
+.msg.ok { color: var(--success); }
+.msg.err { color: var(--error); }
+.tbl { width: 100%; border-collapse: collapse; font-size: 15px; }
+.tbl th, .tbl td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.tbl th { color: var(--muted); font-weight: 600; }
+.list { display: grid; gap: 12px; }
+.item { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+.item h3 { margin: 0 0 4px; font-size: 19px; }
+.item .meta { font-size: 14px; color: var(--muted); }
+.btn.small { padding: 8px 12px; font-size: 14px; }
+.btn.danger { background: var(--error); color: var(--white); }
+.btn.danger:hover { background: #a83a3a; color: var(--white); }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.admin-section { margin: 24px 0; }
+.admin-section > h2 { font-size: 24px; margin-bottom: 8px; }
+.pill { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--ivory); border: 1px solid var(--border); color: var(--muted); }
+.pill.private { background: #fdf3e3; border-color: var(--warning); color: #7a5410; }
+.pill.public { background: #e6f4ec; border-color: var(--success); color: #14532d; }
+.sr-auth-slot { display: inline-flex; align-items: center; gap: 8px; }
+.sr-auth-user { display: inline-flex; align-items: center; gap: 8px; }
+.sr-admin-badge { background: var(--gold); color: var(--navy); font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+.sr-auth-logout { background: none; border: none; cursor: pointer; font-family: inherit; }
+@media (max-width: 640px) {
+  .topbar { flex-wrap: wrap; }
+  .brand-sub { display: none; }
+}

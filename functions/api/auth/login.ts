@@ -10,6 +10,7 @@ import {
   recordSensitiveFailure,
   sensitiveRateLimitResponse,
 } from '../../../src/lib/auth';
+import { logActivity } from '../../../src/lib/activity';
 
 // POST /api/auth/login
 // Body: { identifier, password, deviceLabel? }
@@ -63,5 +64,6 @@ export async function onRequestPost(context: EventContext<Env, any, any>): Promi
 
   clearSensitiveFailures(context.request, 'login');
   const token = await createSession(context.env, user.id, deviceLabel || null);
+  await logActivity(context.env, user.id, 'auth.login', { deviceLabel: deviceLabel || null });
   return json({ token, user: publicUser(user) });
 }

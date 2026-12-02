@@ -2,6 +2,8 @@ import type { Env } from '../../../../src/lib/env';
 import { error, clientIp } from '../../../../src/lib/env';
 import { parseGeometry, toSvg, toDxf, toStl } from '../../../../src/lib/geometry';
 import { checkRateLimit, pruneBuckets } from '../../../../src/lib/rate-limit';
+import { getSession } from '../../../../src/lib/auth';
+import { logActivity } from '../../../../src/lib/activity';
 
 // GET /api/designs/:id/export?format=dxf|svg|stl&thickness=18
 // Real files generated from the stored geometry. No fake downloads.
@@ -76,6 +78,11 @@ export async function onRequestGet(context: EventContext<Env, any, any>): Promis
   }
   if (!body || body.length === 0) {
     return error('Export produced an empty file.', 'এক্সপোর্ট খালি ফাইল তৈরি করেছে।', 500);
+  }
+  // Log signed-in downloads only; guests may still download (public library).
+  const sessionUser = await getSession(context.env, context.request);
+  if (sessionUser) {
+    await logActivity(context.env, sessionUser.id, 'design.download', { designId: id, format });
   }
   return new Response(body, {
     status: 200,

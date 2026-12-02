@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SR CNC EXPERT — সফটওয়্যারকে শেখানো</title>
+  <meta name="description" content="SR CNC EXPERT — Admin-only: teach the software new skills with video and guide links.">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" href="/assets/brand/favicon.png">
+  <meta name="theme-color" content="#111B2B">
+  <link rel="stylesheet" href="/css/app.css">
+  <style>
+    /* Teach-page-only styles (brand variables come from /css/app.css). */
+    .teach-card {
+      max-width: 640px; margin: 32px auto; background: var(--white);
+      border: 1px solid var(--border); border-radius: 12px; padding: 24px;
+      box-shadow: 0 4px 24px rgba(17, 27, 43, 0.08);
+    }
+    .teach-card h1 { font-size: 24px; margin: 0 0 4px; color: var(--navy); }
+    .teach-card .page-sub { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+    .honest-note {
+      background: var(--ivory); border: 1px solid var(--gold); border-radius: 8px;
+      padding: 12px; font-size: 14px; margin: 0 0 20px; color: var(--navy);
+    }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+    .field input, .field textarea {
+      width: 100%; padding: 10px 12px; font: inherit; font-size: 16px;
+      border: 1px solid var(--border); border-radius: 8px; background: var(--white);
+    }
+    .field textarea { min-height: 72px; resize: vertical; }
+    .field input:focus, .field textarea:focus { outline: 2px solid var(--gold); border-color: var(--gold); }
+    .btn-primary {
+      width: 100%; padding: 12px; font: inherit; font-weight: 700; cursor: pointer;
+      background: var(--gold); color: var(--navy); border: none; border-radius: 8px;
+    }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+    .btn-secondary {
+      padding: 8px 14px; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer;
+      background: var(--ivory); color: var(--navy);
+      border: 1px solid var(--border); border-radius: 8px;
+    }
+    .btn-secondary:disabled { opacity: 0.6; cursor: wait; }
+    .teach-msg { margin: 12px 0 0; font-size: 14px; }
+    .teach-msg.error { color: var(--error); }
+    .teach-msg.ok { color: var(--success); }
+    .teach-list-title { font-size: 18px; margin: 28px 0 12px; color: var(--navy); }
+    .teach-item {
+      border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-bottom: 12px;
+    }
+    .teach-item-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+    .teach-badge {
+      font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+      background: var(--ivory); color: var(--navy);
+    }
+    .teach-badge-tried { background: #F5E6C8; color: var(--navy); }
+    .teach-badge-learned { background: var(--success); color: #fff; }
+    .teach-link { display: block; font-size: 13px; word-break: break-all; margin-top: 6px; color: var(--navy); }
+    .teach-skill { font-size: 14px; margin: 8px 0 0; color: var(--muted); }
+    .teach-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .gate { text-align: center; padding: 24px 0 8px; }
+    .gate a { color: var(--navy); font-weight: 700; }
+    /* Header auth slot injected by /js/auth.js */
+    .sr-auth-slot { display: flex; align-items: center; gap: 8px; }
+    .sr-auth-user { display: flex; align-items: center; gap: 8px; }
+    .sr-admin-badge {
+      background: var(--gold); color: var(--navy); font-weight: 700; font-size: 13px;
+      padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+    }
+    button.sr-auth-logout { background: none; border: none; cursor: pointer; font: inherit; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="/"><img class="logo" src="/assets/brand/logo-gold-on-navy.svg" alt="SR CNC EXPERT logo"></a>
+    <div>
+      <a class="brand-name" href="/">SR CNC EXPERT</a>
+      <div class="brand-sub">AI-Powered Furniture Design &amp; CNC Engineering</div>
+    </div>
+    <div class="spacer"></div>
+    <a class="nav-link" href="/" data-teach-i18n="nav.home">হোম</a>
+    <a class="nav-link" href="/" data-teach-i18n="nav.library">ডিজাইন লাইব্রেরি</a>
+    <button class="lang-toggle" id="langToggle" type="button">English</button>
+  </header>
+
+  <main class="wrap">
+    <div class="teach-card">
+      <h1 data-teach-i18n="teach.title">সফটওয়্যারকে শেখানো</h1>
+      <p class="page-sub" data-teach-i18n="teach.sub">অ্যাডমিন (লিমন) ভিডিও বা গাইডের লিংক পাঠিয়ে সফটওয়্যারকে নতুন দক্ষতা শেখাবেন।</p>
+
+      <!-- Shown to guests / non-admins; the form stays hidden. -->
+      <div id="adminGate" class="gate" hidden>
+        <p data-teach-i18n="teach.admin.only">শুধুমাত্র অ্যাডমিন এই পাতাটি ব্যবহার করতে পারবেন। অ্যাডমিন অ্যাকাউন্ট দিয়ে সাইন ইন করুন।</p>
+        <p><a href="/login.html" data-teach-i18n="teach.signin.link">সাইন ইন করুন</a></p>
+      </div>
+
+      <div id="teachMain" hidden>
+        <p class="honest-note" data-teach-i18n="teach.honest">স্বয়ংক্রিয় ভিডিও বিশ্লেষণ এখনো আসেনি — আপনি যে দক্ষতার বিবরণ লিখবেন, সেটাই শেখার ভিত্তি।</p>
+
+        <!-- PIN unlock (shown when the server requires an unlock token). -->
+        <div id="unlockBox" hidden>
+          <h2 class="teach-list-title" data-teach-i18n="teach.unlock.title">অ্যাডমিন পিন দিয়ে আনলক করুন</h2>
+          <p class="page-sub" data-teach-i18n="teach.unlock.note">শেখানোর কাজ করতে অ্যাডমিন পিন লাগবে (৩০ মিনিটের জন্য আনলক থাকবে)।</p>
+          <form id="unlockForm">
+            <div class="field">
+              <label for="unlockPin" data-teach-i18n="teach.unlock.pin">অ্যাডমিন পিন (৬ সংখ্যা)</label>
+              <input id="unlockPin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{6}" required>
+            </div>
+            <button class="btn-primary" type="submit" data-teach-i18n="teach.unlock.btn">আনলক করুন</button>
+            <p class="teach-msg" id="unlockMsg"></p>
+          </form>
+        </div>
+
+        <form id="teachForm">
+          <h2 class="teach-list-title" data-teach-i18n="teach.form.title">নতুন কিছু শেখান</h2>
+          <div class="field">
+            <label for="teachTitle" data-teach-i18n="teach.form.title.label">শিরোনাম</label>
+            <input id="teachTitle" type="text" required maxlength="200" data-teach-i18n-ph="teach.form.title.ph" placeholder="যেমন: CNC খোদাই করা খাট">
+          </div>
+          <div class="field">
+            <label for="teachUrl" data-teach-i18n="teach.form.link">ভিডিও / গাইডের লিংক</label>
+            <input id="teachUrl" type="url" required maxlength="500" data-teach-i18n-ph="teach.form.link.ph" placeholder="যেমন: https://www.youtube.com/watch?v=…">
+          </div>
+          <div class="field">
+            <label for="teachSkill" data-teach-i18n="teach.form.skill">কী দক্ষতা শেখাতে চান? (বিবরণ)</label>
+            <textarea id="teachSkill" maxlength="1000" data-teach-i18n-ph="teach.form.skill.ph" placeholder="যেমন: ফুলের নকশা খোদাই করার ধাপ, মাপ ও কাটার নিয়ম"></textarea>
+          </div>
+          <button class="btn-primary" type="submit" data-teach-i18n="teach.form.btn">শেখার তালিকায় যোগ করুন</button>
+          <p class="teach-msg" id="teachMsg"></p>
+        </form>
+
+        <div id="teachListWrap">
+          <h2 class="teach-list-title" data-teach-i18n="teach.list.title">শেখার উপাদান</h2>
+          <div id="teachList">
+            <p class="muted" data-teach-i18n="teach.list.loading">লোড হচ্ছে…</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/teach.js"></script>
+</body>
+</html>
