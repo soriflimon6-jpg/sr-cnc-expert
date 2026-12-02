@@ -1,0 +1,23 @@
+{
+  "name": "sr-cnc-expert-public",
+  "version": "1.0.0",
+  "description": "SR CNC EXPERT - public rebuild scaffold (Phase 1: public library + real CAD export). Cloudflare Pages + Workers + D1, zero cost.",
+  "scripts": {
+    "dev": "wrangler pages dev public",
+    "db:migrate:local": "wrangler d1 migrations apply sr-cnc-expert --local",
+    "db:seed:local": "wrangler d1 execute sr-cnc-expert --local --file=seed/seed.sql",
+    "typecheck": "tsc --noEmit",
+    "test:smoke": "node scripts/dom-smoke-test.mjs"
+  },
+  "license": "ISC",
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261201.1",
+    "jsdom": "^31.0.1",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.170.0"
+  },
+  "dependencies": {
+    "earcut": "^3.2.4"
+  },
+  "private": true
+}

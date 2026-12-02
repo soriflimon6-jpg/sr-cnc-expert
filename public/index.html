@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SR CNC EXPERT — ডিজাইন লাইব্রেরি</title>
+  <meta name="description" content="SR CNC EXPERT — AI-Powered Furniture Design & CNC Engineering. Public design library with real CAD export.">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" href="/assets/brand/favicon.png">
+  <meta name="theme-color" content="#111B2B">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="/"><img class="logo" src="/assets/brand/logo-gold-on-navy.svg" alt="SR CNC EXPERT logo"></a>
+    <div>
+      <a class="brand-name" href="/">SR CNC EXPERT</a>
+      <div class="brand-sub">AI-Powered Furniture Design &amp; CNC Engineering</div>
+    </div>
+    <div class="spacer"></div>
+    <a class="nav-link" href="/" data-i18n="nav.home">হোম</a>
+    <a class="nav-link" href="#about" data-i18n="nav.about">সম্পর্কে</a>
+    <button class="lang-toggle" id="langToggle" type="button">English</button>
+  </header>
+
+  <section class="hero">
+    <picture>
+      <source media="(max-width: 640px)" srcset="/assets/brand/banner-mobile.jpg">
+      <img src="/assets/brand/banner-approved.webp" alt="SR CNC EXPERT — Founded by SR Limon Sharif" fetchpriority="high">
+    </picture>
+    <div class="hero-caption"><strong>SR CNC EXPERT</strong> — <span data-i18n="hero.caption">AI-Powered Furniture Design &amp; CNC Engineering — Founded by SR Limon Sharif</span></div>
+  </section>
+
+  <main class="wrap">
+    <h1 class="page-title" data-i18n="home.title">ডিজাইন লাইব্রেরি</h1>
+    <p class="page-sub" data-i18n="home.sub">মালিকের আসল CNC ডিজাইন — আসল জ্যামিতি থেকে তৈরি প্রিভিউ ও ফাইল।</p>
+
+    <div class="notice info">
+      <strong data-i18n="units.unknown">একক অজানা</strong> —
+      <span data-i18n="units.note">এই ডিজাইনের আসল ফাইলে মাপের একক লেখা নেই (unitless)। তাই মাপের সংখ্যা দেওয়া হলেও সেটি মিমি নাকি ইঞ্চি — তা নিশ্চিত নয়। মেশিনে চালানোর আগে মালিকের কাছে একক জেনে নিন।</span>
+    </div>
+
+    <div class="toolbar">
+      <input class="search" id="search" type="search" data-i18n-ph="home.search.ph" placeholder="ডিজাইন খুঁজুন… (যেমন: খাট, আলমারি)" aria-label="Search designs">
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Categories"></div>
+    <p class="muted" id="count"></p>
+
+    <div id="status" class="loading" data-i18n="home.loading">ডিজাইন লোড হচ্ছে…</div>
+    <div class="grid" id="grid"></div>
+
+    <section id="about">
+      <h2 class="section-title" data-i18n="about.title">SR CNC EXPERT সম্পর্কে</h2>
+      <p data-i18n="about.body">SR CNC EXPERT — AI-Powered Furniture Design &amp; CNC Engineering। প্রতিষ্ঠাতা: SR Limon Sharif। এই সংস্করণে (Phase 1) শুধুমাত্র পাবলিক ডিজাইন লাইব্রেরি ও আসল CAD এক্সপোর্ট আছে। লগইন, অ্যাডমিন প্যানেল, শেখার ব্যবস্থা, আপলোড ও অফলাইন নিয়ম পরের ধাপে আসবে।</p>
+      <p class="muted" data-i18n="about.notyet">এখনো আসেনি: লগইন / অ্যাডমিন প্যানেল, ছবি থেকে ডিজাইন, শেখার ব্যবস্থা, আপলোড, ব্যাকআপ।</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap cols">
+      <div>
+        <strong>SR CNC EXPERT</strong><br>
+        <span data-i18n="footer.note">সব ডিজাইন মালিকের নিজস্ব। একক অজানা ফাইলের মাপ যাচাই না করে CNC মেশিনে চালাবেন না।</span>
+      </div>
+      <div>
+        <span data-i18n="footer.phase">Phase 1 — পাবলিক লাইব্রেরি</span><br>
+        <span class="small">PRECISION • CREATIVITY • INNOVATION</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

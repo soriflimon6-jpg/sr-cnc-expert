@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="200" viewBox="0 0 640 200">
+<rect width="640" height="200" fill="#111B2B"/>
+<rect x="16" y="16" width="168" height="168" rx="24" fill="#C5A15B" opacity="0"/>
+<g>
+<rect x="16" y="16" width="168" height="168" rx="24" fill="#C5A15B" opacity="0.12"/>
+<rect x="16" y="16" width="168" height="168" rx="24" fill="none" stroke="#C5A15B" stroke-width="3"/>
+<text x="100" y="118" font-family="Montserrat, sans-serif" font-size="84" font-weight="700" fill="#C5A15B" text-anchor="middle" letter-spacing="2">SR</text>
+<line x1="52" y1="148" x2="148" y2="148" stroke="#C5A15B" stroke-width="4"/>
+<circle cx="148" cy="148" r="7" fill="#C5A15B"/>
+</g>
+<text x="210" y="92" font-family="Montserrat, sans-serif" font-size="52" font-weight="700" fill="#C5A15B" letter-spacing="1">SR CNC EXPERT</text>
+<text x="212" y="132" font-family="Montserrat, sans-serif" font-size="19" font-weight="400" fill="#F4F1E9" letter-spacing="4">PRECISION FURNITURE TECHNOLOGY</text>
+</svg>

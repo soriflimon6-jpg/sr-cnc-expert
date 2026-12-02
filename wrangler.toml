@@ -1,0 +1,20 @@
+# SR CNC EXPERT — Cloudflare Pages + Workers + D1 (public rebuild scaffold, Phase 1)
+# See README.md. NO account, credentials or secrets live in this file.
+# The database_id below is a PLACEHOLDER: after the owner creates the free
+# Cloudflare account, run `wrangler d1 create sr-cnc-expert` and paste the real id here.
+# Local development uses a local SQLite file and does not need the real id.
+
+name = "sr-cnc-expert"
+compatibility_date = "2026-11-01"
+pages_build_output_dir = "public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sr-cnc-expert"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[vars]
+# Public, non-secret configuration only. Never put secrets in [vars].
+APP_NAME = "SR CNC EXPERT"
+DEFAULT_EXTRUDE_THICKNESS = "18"

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SR CNC EXPERT — ডিজাইন</title>
+  <meta name="description" content="SR CNC EXPERT design detail — real 2D geometry with DXF / SVG / STL export.">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" href="/assets/brand/favicon.png">
+  <meta name="theme-color" content="#111B2B">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="/"><img class="logo" src="/assets/brand/logo-gold-on-navy.svg" alt="SR CNC EXPERT logo"></a>
+    <div>
+      <a class="brand-name" href="/">SR CNC EXPERT</a>
+      <div class="brand-sub">AI-Powered Furniture Design &amp; CNC Engineering</div>
+    </div>
+    <div class="spacer"></div>
+    <a class="nav-link" href="/" data-i18n="nav.library">ডিজাইন লাইব্রেরি</a>
+    <button class="lang-toggle" id="langToggle" type="button">English</button>
+  </header>
+
+  <main class="wrap">
+    <p><a href="/" data-i18n="detail.back">← লাইব্রেরিতে ফিরুন</a></p>
+    <div id="status" class="loading" data-i18n="detail.loading">ডিজাইন লোড হচ্ছে…</div>
+
+    <div id="detail" hidden>
+      <h1 class="page-title" id="dName">—</h1>
+      <p class="page-sub"><span class="badge gold" id="dCategory">—</span> <span class="badge warn" data-i18n="units.unknown">একক অজানা</span></p>
+
+      <div class="detail-grid">
+        <div>
+          <div class="preview-box">
+            <div class="view-tabs" role="group" aria-label="Preview mode">
+              <button class="view-tab" type="button" data-view="2d" aria-pressed="true" data-i18n="detail.view2d">2D</button>
+              <button class="view-tab" type="button" data-view="25d" aria-pressed="false" data-i18n="detail.view25d">2.5D (ধারণা)</button>
+              <button class="view-tab" type="button" data-view="3d" aria-pressed="false" data-i18n="detail.view3d">3D (ধারণা)</button>
+              <button class="view-tab" type="button" data-view="png" aria-pressed="false" data-i18n="detail.show.png">আসল রেন্ডার ছবি দেখুন</button>
+            </div>
+            <div class="stage" id="stage"></div>
+            <p class="muted small" id="viewNote"></p>
+          </div>
+          <div class="notice info" style="margin-top:12px">
+            <span data-i18n="units.note">এই ডিজাইনের আসল ফাইলে মাপের একক লেখা নেই (unitless)। তাই মাপের সংখ্যা দেওয়া হলেও সেটি মিমি নাকি ইঞ্চি — তা নিশ্চিত নয়। মেশিনে চালানোর আগে মালিকের কাছে একক জেনে নিন।</span>
+          </div>
+        </div>
+
+        <div>
+          <section class="panel">
+            <h2 data-i18n="detail.info">ডিজাইনের তথ্য</h2>
+            <dl class="kv">
+              <dt data-i18n="detail.category">ক্যাটাগরি</dt><dd id="dCat">—</dd>
+              <dt data-i18n="detail.bounds">সীমানা (W × H)</dt><dd id="dBounds">—</dd>
+              <dt data-i18n="detail.entities">মূল ফাইলের এনটিটি</dt><dd id="dEntities">—</dd>
+              <dt data-i18n="detail.polylines">পলিলাইন</dt><dd id="dPolys">—</dd>
+              <dt data-i18n="detail.closed">বন্ধ কনট্যুর</dt><dd id="dClosed">—</dd>
+              <dt data-i18n="detail.open">খোলা লাইন</dt><dd id="dOpen">—</dd>
+              <dt data-i18n="detail.source">মূল ফাইল</dt><dd id="dSource">—</dd>
+              <dt data-i18n="detail.hash">ফাইল হ্যাশ</dt><dd id="dHash">—</dd>
+            </dl>
+          </section>
+
+          <section class="panel" style="margin-top:16px">
+            <h2 data-i18n="detail.export">CAD ফাইল ডাউনলোড</h2>
+            <p class="muted small" data-i18n="detail.export.note">সব ফাইল সংরক্ষিত আসল জ্যামিতি থেকে তৈরি। STL হলো বন্ধ আউটলাইনের এক্সট্রুশন — খোদাই করা রিলিফ নয়।</p>
+            <label class="field" for="thickness" data-i18n="detail.thickness">STL পুরুত্ব (একক অজানা)</label>
+            <input class="field" id="thickness" type="number" min="1" max="100" value="18">
+            <div class="btn-row">
+              <a class="btn" id="dlDxf" href="#" download data-i18n="detail.download.dxf">DXF ডাউনলোড</a>
+              <a class="btn ghost" id="dlSvg" href="#" download data-i18n="detail.download.svg">SVG ডাউনলোড</a>
+              <a class="btn ghost" id="dlStl" href="#" download data-i18n="detail.download.stl">STL ডাউনলোড</a>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap cols">
+      <div>
+        <strong>SR CNC EXPERT</strong><br>
+        <span data-i18n="footer.note">সব ডিজাইন মালিকের নিজস্ব। একক অজানা ফাইলের মাপ যাচাই না করে CNC মেশিনে চালাবেন না।</span>
+      </div>
+      <div>
+        <span data-i18n="footer.phase">Phase 1 — পাবলিক লাইব্রেরি</span><br>
+        <span class="small">PRECISION • CREATIVITY • INNOVATION</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/design.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+# Dependencies and build output
+node_modules/
+.wrangler/
+.dev.vars
+*.log
+
+# Local D1 / miniflare state (never commit local database files)
+.wrangler/state/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# NEVER commit: secrets, tokens, .env files, owner source DXFs
+.env
+.env.*
+*.pem
+*.key
+*.dxf

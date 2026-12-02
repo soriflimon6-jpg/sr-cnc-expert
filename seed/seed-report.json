@@ -1,0 +1,369 @@
+[
+ {
+  "file": "CNC_EXPERT_ALMARI150.dxf",
+  "sha256": "494dfe27ebde89bdfe39ca1618b24e007a9a61265c01de87af781eaf80b8b6ba",
+  "dxf_version": "AC1009",
+  "units": "unknown",
+  "entities": {
+   "POLYLINE": 989
+  },
+  "bounds": [
+   4313.72,
+   -3240.66,
+   6287.52,
+   -1072.83
+  ],
+  "polylines": 989,
+  "vertices_raw": 25825,
+  "vertices_kept": 4021,
+  "geometry_bytes": 103343,
+  "svg_bytes": 181655
+ },
+ {
+  "file": "CNC_EXPERT_ALMARI97.dxf",
+  "sha256": "88ef1dcd8e9b0db08d50455e77b2f13d3e1226df7bdb1fb2ee62ccbd136d1346",
+  "dxf_version": "AC1009",
+  "units": "unknown",
+  "entities": {
+   "POLYLINE": 210
+  },
+  "bounds": [
+   0.0,
+   0.0,
+   1180.0,
+   1755.0
+  ],
+  "polylines": 210,
+  "vertices_raw": 2014,
+  "vertices_kept": 1014,
+  "geometry_bytes": 22074,
+  "svg_bytes": 39310
+ },
+ {
+  "file": "CNC_EXPERT_DRESSING43.dxf",
+  "sha256": "53686811f8f5ab3f3e067d79e1fd8b3e6ac3b8435b5a78f7b5785ab98e924f50",
+  "dxf_version": "AC1009",
+  "units": "unknown",
+  "entities": {
+   "POLYLINE": 971
+  },
+  "bounds": [
+   1476.6,
+   -2124.74,
+   2736.6,
+   -197.84
+  ],
+  "polylines": 971,
+  "vertices_raw": 65092,
+  "vertices_kept": 5735,
+  "geometry_bytes": 130980,
+  "svg_bytes": 205816
+ },
+ {
+  "file": "CNC_EXPERT_KABINET61.dxf",
+  "sha256": "9725dd83ed426984bf55c0070bc8427054ef2ed47a183cd0c1e44d5c3c129cb6",
+  "dxf_version": "AC1009",
+  "units": "unknown",
+  "entities": {
+   "POLYLINE": 1044
+  },
+  "bounds": [
+   2633.08,
+   -2832.26,
+   4824.32,
+   -847.18
+  ],
+  "polylines": 1044,
+  "vertices_raw": 123047,
+  "vertices_kept": 7880,
+  "geometry_bytes": 176679,
+  "svg_bytes": 252777
+ },
+ {
+  "file": "CNC_EXPERT_KABINET80.dxf",
+  "sha256": "d6b466f6bd0a644eef04271654b80b3ca00427e89d2f2067345f3ec2700edf8b",
+  "dxf_version": "AC1009",
+  "units": "unknown",
+  "entities": {
+   "POLYLINE": 692
+  },
+  "bounds": [
+   -4851.79,
+   1653.93,
+   -2701.57,
+   4031.67
+  ],
+  "polylines": 692,
+  "vertices_raw": 116359,
+  "vertices_kept": 7055,
+  "geometry_bytes": 152160,
+  "svg_bytes": 200587
+ },
+ {
+  "file": "CNC_EXPERT_KARNISS38.dxf",
+  "sha256": "eff35761d667ce5af987833b4d9a24e3729d18747c91e1764efca8302eb94c49",
+  "dxf_version": "AC1009",
+  "units": "unknown",
+  "entities": {
+   "POLYLINE": 1050
+  },
+  "bounds": [
+   -5166.84,
+   -1168.54,
+   -2566.06,
+   1349.99
+  ],
+  "polylines": 1050,
+  "vertices_raw": 183487,
+  "vertices_kept": 10231,
+  "geometry_bytes": 220087,
+  "svg_bytes": 294395
+ },
+ {
+  "file": "CNC_EXPERT_KHAT207.dxf",
+  "sha256": "bf4d36950ea662ce265751af27d495cbc6bf4206efde582a0eae498f31d5e7d6",
+  "dxf_version": "AC1009",
+  "units": "unknown",
+  "entities": {
+   "POLYLINE": 601
+  },
+  "bounds": [
+   -1748.84,
+   -2438.79,
+   56.16,
+   -1736.79
+  ],
+  "polylines": 601,
+  "vertices_raw": 3033,
+  "vertices_kept": 2597,
+  "geometry_bytes": 66440,
+  "svg_bytes": 115967
+ },
+ {
+  "file": "CNC_EXPERT_KHAT826.dxf",
+  "sha256": "0e238b8a99c5aab8d2f35516a378e3bc31a98603a756300bda1b94afae97e326",
+  "dxf_version": "AC1009",
+  "units": "unknown",
+  "entities": {
+   "POLYLINE": 1494
+  },
+  "bounds": [
+   -1947.19,
+   0.0,
+   480.0,
+   1800.0
+  ],
+  "polylines": 1494,
+  "vertices_raw": 87446,
+  "vertices_kept": 7417,
+  "geometry_bytes": 165396,
+  "svg_bytes": 285542
+ },
+ {
+  "file": "CNC_EXPERT_KHAT847.dxf",
+  "sha256": "7ccfdde16bb3fca1e4f8d8810f93b0d263d65b18a6c23e8ec1fbb76b7eaa1d8a",
+  "dxf_version": "AC1009",
+  "units": "unknown",
+  "entities": {
+   "POLYLINE": 1040
+  },
+  "bounds": [
+   -896.88,
+   -20.31,
+   550.0,
+   1815.0
+  ],
+  "polylines": 1040,
+  "vertices_raw": 54424,
+  "vertices_kept": 6469,
+  "geometry_bytes": 134955,
+  "svg_bytes": 217040
+ },
+ {
+  "file": "CNC_EXPERT_KHAT889.dxf",
+  "sha256": "e8beefdffc00e91fab1b1e1811ee28c6accb7de817efca9c37798dabea263966",
+  "dxf_version": "AC1009",
+  "units": "unknown",
+  "entities": {
+   "POLYLINE": 1522
+  },
+  "bounds": [
+   5540.49,
+   -2382.21,
+   9009.48,
+   -1492.21
+  ],
+  "polylines": 1522,
+  "vertices_raw": 139342,
+  "vertices_kept": 8637,
+  "geometry_bytes": 204784,
+  "svg_bytes": 319323
+ },
+ {
+  "file": "CNC_EXPERT_KHAT953.dxf",
+  "sha256": "7ab67f86bf1f341a524564f08fe135adc442e0fd507ef8548569343bced7e521",
+  "dxf_version": "AC1009",
+  "units": "unknown",
+  "entities": {
+   "POLYLINE": 429
+  },
+  "bounds": [
+   -2054.39,
+   218.31,
+   1909.21,
+   1053.31
+  ],
+  "polylines": 429,
+  "vertices_raw": 29145,
+  "vertices_kept": 2197,
+  "geometry_bytes": 47986,
+  "svg_bytes": 81439
+ },
+ {
+  "file": "CNC_EXPERT_KHAT_775.dxf",
+  "sha256": "45ee3427fea2ff666b4213f2cb1c86106f819aed019bd0c2777c25f407d6a3a0",
+  "dxf_version": "AC1009",
+  "units": "unknown",
+  "entities": {
+   "POLYLINE": 1468,
+   "CIRCLE": 17
+  },
+  "bounds": [
+   -1503.59,
+   -20.29,
+   2186.16,
+   4060.53
+  ],
+  "polylines": 1485,
+  "vertices_raw": 8986,
+  "vertices_kept": 6078,
+  "geometry_bytes": 148671,
+  "svg_bytes": 271085
+ },
+ {
+  "file": "CNC_EXPERT_KHAT_776.dxf",
+  "sha256": "297bebb377ccb4fa7efb5b11f3f801d83d3a6400c28a8eccb9822030815ea828",
+  "dxf_version": "AC1009",
+  "units": "unknown",
+  "entities": {
+   "POLYLINE": 388
+  },
+  "bounds": [
+   -2705.61,
+   391.29,
+   381.89,
+   2221.29
+  ],
+  "polylines": 388,
+  "vertices_raw": 1552,
+  "vertices_kept": 1322,
+  "geometry_bytes": 34591,
+  "svg_bytes": 67312
+ },
+ {
+  "file": "CNC_EXPERT_KHAT_948.dxf",
+  "sha256": "546453a01c5aa0e248f947917038e4fb3e551c5c0c0ecb459bbda64f91fa9aa2",
+  "dxf_version": "AC1009",
+  "units": "unknown",
+  "entities": {
+   "POLYLINE": 1303
+  },
+  "bounds": [
+   -4207.45,
+   459.11,
+   -2377.45,
+   2253.01
+  ],
+  "polylines": 1303,
+  "vertices_raw": 61103,
+  "vertices_kept": 6266,
+  "geometry_bytes": 153882,
+  "svg_bytes": 257275
+ },
+ {
+  "file": "CNC_EXPERT_SHOWCASE.dxf",
+  "sha256": "177f559213e0bb15784d084b3fc57094a568598386cf0a0f72b3e8f4c978c35e",
+  "dxf_version": "AC1009",
+  "units": "unknown",
+  "entities": {
+   "POLYLINE": 679
+  },
+  "bounds": [
+   -3108.41,
+   669.59,
+   -1278.4,
+   2545.45
+  ],
+  "polylines": 679,
+  "vertices_raw": 3748,
+  "vertices_kept": 2832,
+  "geometry_bytes": 71541,
+  "svg_bytes": 127623
+ },
+ {
+  "file": "CNC_EXPERT_WORDOFF139.dxf",
+  "sha256": "e3185649e62d53f6abc427c8b5c6b4f4e45d37a5579c4143928643f5a08368de",
+  "dxf_version": "AC1009",
+  "units": "unknown",
+  "entities": {
+   "POLYLINE": 680
+  },
+  "bounds": [
+   -1622.23,
+   -181.59,
+   975.56,
+   878.41
+  ],
+  "polylines": 677,
+  "vertices_raw": 100163,
+  "vertices_kept": 5445,
+  "geometry_bytes": 111043,
+  "svg_bytes": 162252
+ },
+ {
+  "file": "CNC_EXPERT_WORDOFF73.dxf",
+  "sha256": "578e4427d8802224234a247d5175c5304a16ef21adf331fb94bc43607a0267be",
+  "dxf_version": "AC1009",
+  "units": "unknown",
+  "entities": {
+   "POLYLINE": 894
+  },
+  "bounds": [
+   -2803.78,
+   -1641.98,
+   -1388.78,
+   -621.98
+  ],
+  "polylines": 894,
+  "vertices_raw": 91708,
+  "vertices_kept": 7516,
+  "geometry_bytes": 171339,
+  "svg_bytes": 238153
+ },
+ {
+  "file": "CNC_EXPERT_WORDOFF_165.dxf",
+  "sha256": "704d34c277ed6da293a1c9c43fa7d38fd6aa8a213d30adddb1171dbb422678f4",
+  "dxf_version": "AC1009",
+  "units": "unknown",
+  "entities": {
+   "POLYLINE": 472
+  },
+  "bounds": [
+   166.4,
+   108.46,
+   1740.81,
+   1178.46
+  ],
+  "polylines": 472,
+  "vertices_raw": 55956,
+  "vertices_kept": 5171,
+  "geometry_bytes": 99261,
+  "svg_bytes": 131839
+ },
+ {
+  "file": "CNC_EXPERT_WORDOFF_165__1.dxf",
+  "duplicate_of": "CNC_EXPERT_WORDOFF_165.dxf",
+  "sha256": "704d34c277ed6da293a1c9c43fa7d38fd6aa8a213d30adddb1171dbb422678f4",
+  "skipped": true
+ }
+]
