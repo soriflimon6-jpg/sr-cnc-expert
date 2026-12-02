@@ -11,7 +11,7 @@ pages_build_output_dir = "public"
 [[d1_databases]]
 binding = "DB"
 database_name = "sr-cnc-expert"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "b39b1873-1fd2-4b87-99b9-56448b66da5b"
 migrations_dir = "migrations"
 
 [vars]
