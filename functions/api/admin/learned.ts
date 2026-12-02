@@ -1,5 +1,5 @@
 import type { Env } from '../../../src/lib/env';
-import { json } from '../../../src/lib/env';
+import { json, roundBounds } from '../../../src/lib/env';
 import { requireAdminUnlocked } from '../../../src/lib/auth';
 
 // GET /api/admin/learned — Admin + PIN-unlocked only.
@@ -29,7 +29,7 @@ export async function onRequestGet(context: EventContext<Env, any, any>): Promis
     let entityCounts = null;
     try { ratios = JSON.parse(String(r.ratiosJson)); } catch { /* keep null */ }
     try { geometry = JSON.parse(String(r.geometryJson)); } catch { /* keep null */ }
-    try { bounds = JSON.parse(String(r.boundsJson)); } catch { /* keep null */ }
+    try { bounds = roundBounds(JSON.parse(String(r.boundsJson))); } catch { /* keep null */ }
     try { entityCounts = JSON.parse(String(r.entityCountsJson)); } catch { /* keep null */ }
     return {
       learnedId: r.learnedId,

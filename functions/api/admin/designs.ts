@@ -1,5 +1,5 @@
 import type { Env } from '../../../src/lib/env';
-import { json } from '../../../src/lib/env';
+import { json, roundBounds } from '../../../src/lib/env';
 import { requireAdminUnlocked } from '../../../src/lib/auth';
 
 // GET /api/admin/designs — Admin + PIN-unlocked only. The publish review
@@ -33,7 +33,7 @@ export async function onRequestGet(context: EventContext<Env, any, any>): Promis
     category_en: r.category_en,
     source_file: r.source_file,
     units: r.units,
-    bounds: JSON.parse(String(r.bounds_json)),
+    bounds: roundBounds(JSON.parse(String(r.bounds_json))),
     entity_counts: JSON.parse(String(r.entity_counts_json)),
     visibility: r.visibility,
     provenance: r.provenance,

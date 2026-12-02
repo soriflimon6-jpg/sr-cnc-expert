@@ -18,6 +18,19 @@ export function error(message: string, messageBn: string, status = 400): Respons
   return json({ error: message, error_bn: messageBn }, status);
 }
 
+/** Round a number to 2 decimals (display hygiene). Raw float subtraction
+ *  of two 2-decimal bounds (e.g. 6287.52 - 6029.00) can otherwise produce
+ *  values like 258.52999999999997 in JSON and on cards. */
+export function round2(n: number): number {
+  return Math.round(n * 100) / 100;
+}
+
+/** Round every value of a stored [minx, miny, maxx, maxy] bounds array. */
+export function roundBounds(bounds: unknown): [number, number, number, number] | null {
+  if (!Array.isArray(bounds) || bounds.length !== 4) return null;
+  return (bounds as number[]).map((v) => round2(Number(v))) as [number, number, number, number];
+}
+
 /** Client IP for best-effort rate limiting (see src/lib/rate-limit.ts). */
 export function clientIp(request: Request): string {
   return request.headers.get('cf-connecting-ip') ?? 'unknown';

@@ -37,7 +37,7 @@
   "vertices_raw": 2014,
   "vertices_kept": 1014,
   "geometry_bytes": 22074,
-  "svg_bytes": 39310
+  "svg_bytes": 39308
  },
  {
   "file": "CNC_EXPERT_DRESSING43.dxf",
@@ -57,7 +57,7 @@
   "vertices_raw": 65092,
   "vertices_kept": 5735,
   "geometry_bytes": 130980,
-  "svg_bytes": 205816
+  "svg_bytes": 209024
  },
  {
   "file": "CNC_EXPERT_KABINET61.dxf",
@@ -77,7 +77,7 @@
   "vertices_raw": 123047,
   "vertices_kept": 7880,
   "geometry_bytes": 176679,
-  "svg_bytes": 252777
+  "svg_bytes": 252710
  },
  {
   "file": "CNC_EXPERT_KABINET80.dxf",
@@ -117,7 +117,7 @@
   "vertices_raw": 183487,
   "vertices_kept": 10231,
   "geometry_bytes": 220087,
-  "svg_bytes": 294395
+  "svg_bytes": 291785
  },
  {
   "file": "CNC_EXPERT_KHAT207.dxf",
@@ -157,7 +157,7 @@
   "vertices_raw": 87446,
   "vertices_kept": 7417,
   "geometry_bytes": 165396,
-  "svg_bytes": 285542
+  "svg_bytes": 285536
  },
  {
   "file": "CNC_EXPERT_KHAT847.dxf",
@@ -177,7 +177,7 @@
   "vertices_raw": 54424,
   "vertices_kept": 6469,
   "geometry_bytes": 134955,
-  "svg_bytes": 217040
+  "svg_bytes": 217088
  },
  {
   "file": "CNC_EXPERT_KHAT889.dxf",
@@ -217,7 +217,7 @@
   "vertices_raw": 29145,
   "vertices_kept": 2197,
   "geometry_bytes": 47986,
-  "svg_bytes": 81439
+  "svg_bytes": 81416
  },
  {
   "file": "CNC_EXPERT_KHAT_775.dxf",
@@ -238,7 +238,7 @@
   "vertices_raw": 8986,
   "vertices_kept": 6078,
   "geometry_bytes": 148671,
-  "svg_bytes": 271085
+  "svg_bytes": 267374
  },
  {
   "file": "CNC_EXPERT_KHAT_776.dxf",
@@ -258,7 +258,7 @@
   "vertices_raw": 1552,
   "vertices_kept": 1322,
   "geometry_bytes": 34591,
-  "svg_bytes": 67312
+  "svg_bytes": 67309
  },
  {
   "file": "CNC_EXPERT_KHAT_948.dxf",
@@ -278,7 +278,7 @@
   "vertices_raw": 61103,
   "vertices_kept": 6266,
   "geometry_bytes": 153882,
-  "svg_bytes": 257275
+  "svg_bytes": 254354
  },
  {
   "file": "CNC_EXPERT_SHOWCASE.dxf",
@@ -298,7 +298,7 @@
   "vertices_raw": 3748,
   "vertices_kept": 2832,
   "geometry_bytes": 71541,
-  "svg_bytes": 127623
+  "svg_bytes": 127162
  },
  {
   "file": "CNC_EXPERT_WORDOFF139.dxf",
@@ -318,7 +318,7 @@
   "vertices_raw": 100163,
   "vertices_kept": 5445,
   "geometry_bytes": 111043,
-  "svg_bytes": 162252
+  "svg_bytes": 161430
  },
  {
   "file": "CNC_EXPERT_WORDOFF73.dxf",
@@ -338,7 +338,7 @@
   "vertices_raw": 91708,
   "vertices_kept": 7516,
   "geometry_bytes": 171339,
-  "svg_bytes": 238153
+  "svg_bytes": 238120
  },
  {
   "file": "CNC_EXPERT_WORDOFF_165.dxf",
@@ -358,7 +358,7 @@
   "vertices_raw": 55956,
   "vertices_kept": 5171,
   "geometry_bytes": 99261,
-  "svg_bytes": 131839
+  "svg_bytes": 132244
  },
  {
   "file": "CNC_EXPERT_WORDOFF_165__1.dxf",

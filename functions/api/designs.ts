@@ -1,5 +1,5 @@
 import type { Env } from '../../src/lib/env';
-import { json, error } from '../../src/lib/env';
+import { json, error, roundBounds } from '../../src/lib/env';
 
 const LIST_COLUMNS =
   'id, slug, name_bn, name_en, category, category_bn, category_en, source_file, units, bounds_json, entity_counts_json, visibility, created_at';
@@ -24,7 +24,7 @@ export async function onRequestGet(context: EventContext<Env, any, any>): Promis
   const { results } = await stmt.all();
   const designs = (results ?? []).map((r: Record<string, unknown>) => ({
     ...r,
-    bounds: JSON.parse(String(r.bounds_json)),
+    bounds: roundBounds(JSON.parse(String(r.bounds_json))),
     entity_counts: JSON.parse(String(r.entity_counts_json)),
     preview_svg: `/previews/${r.slug}.svg`,
     preview_png: `/previews/CNC_EXPERT_${String(r.slug).toUpperCase()}.png`,

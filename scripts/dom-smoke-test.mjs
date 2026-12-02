@@ -141,5 +141,75 @@ async function loadPage(path) {
   teach.window.close();
 }
 
+// --- Fix 2026-12-03: header emblem, mobile banner, cache, rounding, Y-flip ---
+{
+  // SW cache version served to clients.
+  const sw = await (await fetch(BASE + '/sw.js')).text();
+  check('SW cache is v6', sw.includes('sr-cnc-expert-v6'), sw.match(/sr-cnc-expert-v\d+/)?.[0]);
+  check('SW does not reference v5 cache', !sw.includes('sr-cnc-expert-v5'));
+  // Header + hero on a fresh home load.
+  const home = await loadPage('/');
+  const doc = home.window.document;
+  const logo = doc.querySelector('header.topbar img.logo');
+  check('HEADER logo is final emblem', logo?.getAttribute('src') === '/assets/brand/logo-final.webp', logo?.getAttribute('src'));
+  const mobSrc = doc.querySelector('.hero picture source');
+  check('HERO mobile banner source', mobSrc?.getAttribute('srcset') === '/assets/brand/banner-mobile-final.webp', mobSrc?.getAttribute('srcset'));
+  const heroImg = doc.querySelector('.hero img');
+  check('HERO desktop banner', heroImg?.getAttribute('src') === '/assets/brand/banner-final.webp', heroImg?.getAttribute('src'));
+  check('HOME no Explore button', !doc.body.textContent.includes('Explore'), 'no "Explore" text on home');
+  check('HOME no ticker', !doc.querySelector('[class*="ticker"], [id*="ticker"]'), 'no ticker element');
+  check('HOME no design cards', doc.querySelectorAll('.card').length === 0);
+  const css = await (await fetch(BASE + '/css/app.css')).text();
+  check('HEADER logo height 56px', css.includes('.topbar .logo { height: 56px'), 'css .logo height');
+  home.window.close();
+  // Library cards: rounded measurements, no long decimals.
+  const lib = await loadPage('/library');
+  const ldoc = lib.window.document;
+  const metas = [...ldoc.querySelectorAll('#grid .card .meta')].map((m) => m.textContent);
+  check('LIBRARY cards have metas', metas.length === 18, `${metas.length} metas`);
+  check('LIBRARY no long decimals on cards', metas.every((t) => !/\d+\.\d{3,}/.test(t)), metas[0]);
+  const thumbs = [...ldoc.querySelectorAll('#grid .card .thumb img')].map((i) => i.getAttribute('src'));
+  check('LIBRARY thumbs are SVGs', thumbs.every((s) => s && s.endsWith('.svg')), thumbs[0]);
+  lib.window.close();
+  // API bounds rounded to 2 decimals (raw JSON must have no 3+ decimal number).
+  const listBody = await (await fetch(BASE + '/api/designs')).text();
+  check('API designs no long decimals', !/\d+\.\d{3,}/.test(listBody));
+  const detBody = await (await fetch(BASE + '/api/designs/khat889')).text();
+  check('API detail no long decimals', !/\d+\.\d{3,}/.test(detBody));
+  // SVG flip: dense content must sit at the TOP of the served SVG image
+  // (small SVG y), for almari150 (strong signal) and khat889.
+  async function svgTopHeavy(slug) {
+    const svg = await (await fetch(BASE + `/previews/${slug}.svg`)).text();
+    const vb = svg.match(/viewBox="([\d.-]+) ([\d.-]+) ([\d.-]+) ([\d.-]+)"/).slice(1).map(Number);
+    const ys = [];
+    for (const m of svg.matchAll(/points="([^"]+)"/g)) {
+      for (const p of m[1].split(' ')) ys.push(parseFloat(p.split(',')[1]));
+    }
+    const top = ys.filter((y) => y < vb[1] + 0.1 * vb[3]).length;
+    const bot = ys.filter((y) => y > vb[1] + 0.9 * vb[3]).length;
+    return { top, bot };
+  }
+  const a150 = await svgTopHeavy('almari150');
+  check('SVG almari150 dense at top (flipped)', a150.top > a150.bot, `top ${a150.top} vs bottom ${a150.bot}`);
+  const k889 = await svgTopHeavy('khat889');
+  check('SVG khat889 dense at top (flipped)', k889.top > k889.bot, `top ${k889.top} vs bottom ${k889.bot}`);
+  // The flipped SVG must match the API geometry: the highest CAD-Y point
+  // of almari150 must appear at the smallest SVG-Y.
+  const geo = await (await fetch(BASE + '/api/designs/almari150')).json();
+  const pts = geo.geometry.polylines.flatMap((pl) => pl.points);
+  const maxCadY = Math.max(...pts.map((p) => p[1]));
+  const minCadY = Math.min(...pts.map((p) => p[1]));
+  const svg = await (await fetch(BASE + '/previews/almari150.svg')).text();
+  const svgYs = [];
+  for (const m of svg.matchAll(/points="([^"]+)"/g)) {
+    for (const p of m[1].split(' ')) svgYs.push(parseFloat(p.split(',')[1]));
+  }
+  const minSvgY = Math.min(...svgYs);
+  const maxSvgY = Math.max(...svgYs);
+  // Flipped: svgY = minCadY + maxCadY - cadY, so maxCadY -> minSvgY.
+  check('SVG flip maps max CAD-Y to min SVG-Y', Math.abs((minCadY + maxCadY - maxCadY) - minSvgY) < 1.5, `minSvgY ${minSvgY.toFixed(2)} vs expected ${minCadY.toFixed(2)}`);
+  check('SVG flip preserves Y range', Math.abs((maxSvgY - minSvgY) - (maxCadY - minCadY)) < 1.5, `svg range ${(maxSvgY - minSvgY).toFixed(1)} vs cad range ${(maxCadY - minCadY).toFixed(1)}`);
+}
+
 console.log(`\nSMOKE: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

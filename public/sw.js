@@ -2,11 +2,15 @@
 // App shell + static previews are cached for offline viewing (view-only).
 // API responses are network-first and never cached (designs come from D1).
 // Offline: NO download, NO upload, NO sharing — view only (owner rule).
-// Cache version bumped in Phase 5: precaches the CURRENT brand files and
-// the current pages + JS. Deleted files (/js/app.js) and stale brand paths
-// (logo-gold-on-navy.svg, banner-approved.webp, banner-mobile.jpg) are NOT
-// cached — the old cache is wiped on activate.
-const CACHE = 'sr-cnc-expert-v5';
+// Cache version bumped to v6 (2026-12-03): the Phase 5 deploy went out
+// while owners still had the old service worker, so phones kept serving
+// the cached Phase 1 HTML (old navy banner, Explore button, library on
+// home). v6 forces every client to drop the old cache and fetch the
+// current Phase 5 pages + the Y-flipped preview SVGs. Deleted files
+// (/js/app.js) and stale brand paths (logo-gold-on-navy.svg,
+// banner-approved.webp, banner-mobile.jpg) are NOT cached — the old
+// cache is wiped on activate.
+const CACHE = 'sr-cnc-expert-v6';
 const SHELL = [
   '/',
   '/index.html',

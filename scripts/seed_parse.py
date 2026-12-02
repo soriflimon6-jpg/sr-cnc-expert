@@ -60,10 +60,17 @@ def svg_preview(slug, polylines, bounds, counts):
     pad = max(w, h) * 0.03 + 1
     vb = f"{minx-pad:.2f} {miny-pad:.2f} {w+2*pad:.2f} {h+2*pad:.2f}"
     sw = max(w, h) / 600.0
+    # DISPLAY ONLY: SVG Y points DOWN, CAD Y points UP. Flip every Y around
+    # the bounds centre line (y' = miny+maxy-y) so the preview renders
+    # right-side up (cornice/strip at the top, panels below). The viewBox
+    # stays the same — flipped points span the same [miny, maxy] range —
+    # and the stored geometry + all DXF/SVG/STL exports keep raw CAD
+    # coordinates, untouched.
+    yflip = miny + maxy
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}" width="800" height="{800*(h+2*pad)/(w+2*pad):.0f}" role="img" aria-label="2D preview of {slug}">',
              '<rect x="%s" y="%s" width="%s" height="%s" fill="#F4F1E9"/>' % (f"{minx-pad:.2f}", f"{miny-pad:.2f}", f"{w+2*pad:.2f}", f"{h+2*pad:.2f}")]
     for pl in polylines:
-        pts = ' '.join(f"{x:.2f},{y:.2f}" for x, y in pl['points'])
+        pts = ' '.join(f"{x:.2f},{yflip-y:.2f}" for x, y in pl['points'])
         if pl['closed']:
             parts.append(f'<polygon points="{pts}" fill="none" stroke="#111B2B" stroke-width="{sw:.3f}" stroke-linejoin="round"/>')
         else:

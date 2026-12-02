@@ -26,7 +26,10 @@
   } catch (e) { /* no URL params — show all */ }
 
   function fmtNum(n) {
-    return window.SR_LANG === 'bn' ? String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[+d]) : String(n);
+    // Round first: raw subtraction of two 2-decimal bounds can produce
+    // float artefacts like 258.52999999999997 — never show those on cards.
+    const s = typeof n === 'number' ? String(Math.round(n * 100) / 100) : String(n);
+    return window.SR_LANG === 'bn' ? s.replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[+d]) : s;
   }
 
   function nameOf(d) {

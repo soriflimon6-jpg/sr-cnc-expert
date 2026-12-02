@@ -1,5 +1,5 @@
 import type { Env } from '../../../src/lib/env';
-import { json, error } from '../../../src/lib/env';
+import { json, error, roundBounds } from '../../../src/lib/env';
 import { parseGeometry, countClosed } from '../../../src/lib/geometry';
 import { getSession } from '../../../src/lib/auth';
 
@@ -47,7 +47,7 @@ export async function onRequestGet(context: EventContext<Env, any, any>): Promis
     source_file: row.source_file,
     source_sha256: String(row.source_sha256).slice(0, 12),
     units: row.units,
-    bounds: JSON.parse(String(row.bounds_json)),
+    bounds: roundBounds(JSON.parse(String(row.bounds_json))),
     entity_counts: JSON.parse(String(row.entity_counts_json)),
     polylines: geometry.polylines.length,
     closed_polylines: countClosed(geometry),

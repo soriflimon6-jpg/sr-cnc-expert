@@ -54,11 +54,18 @@ C=$(code "$BASE/api/designs/nope123"); check "detail unknown id 404" 404 "$C"
 C=$(code "$BASE/api/designs/BAD-ID!"); check "detail bad id chars 400" 400 "$C"
 C=$(code "$BASE/manifest.webmanifest"); check "manifest 200" 200 "$C"
 C=$(code "$BASE/sw.js"); BODY=$(cat /tmp/sr-body)
-check "sw.js 200" 200 "$C"; check_contains "sw cache v5" "$BODY" "sr-cnc-expert-v5"
+check "sw.js 200" 200 "$C"; check_contains "sw cache v6" "$BODY" "sr-cnc-expert-v6"
 check_contains "sw caches logo-final" "$BODY" "logo-final.webp"
 # (Quoted forms only: the sw.js header comment names the removed files.)
 if printf '%s' "$BODY" | grep -q "'/js/app.js'"; then FAIL=$((FAIL+1)); echo "FAIL  sw precache still lists /js/app.js"; else PASS=$((PASS+1)); echo "PASS  sw precache has no /js/app.js"; fi
 if printf '%s' "$BODY" | grep -q "'/assets/brand/banner-approved.webp'\|'/assets/brand/logo-gold-on-navy.svg'\|'/assets/brand/banner-mobile.jpg'"; then FAIL=$((FAIL+1)); echo "FAIL  sw precache still lists stale brand paths"; else PASS=$((PASS+1)); echo "PASS  sw precache has no stale brand paths"; fi
+# Fix 2026-12-03: bounds must never show long float decimals (was
+# 258.52999999999997 on cards). The designs list body must contain no
+# number with 3+ decimal places.
+C=$(code "$BASE/api/designs"); BODY=$(cat /tmp/sr-body)
+if printf '%s' "$BODY" | grep -qE '[0-9]+\.[0-9]{3,}'; then FAIL=$((FAIL+1)); echo "FAIL  API bounds have long decimals"; else PASS=$((PASS+1)); echo "PASS  API bounds have no long decimals"; fi
+C=$(code "$BASE/api/designs/khat889"); BODY=$(cat /tmp/sr-body)
+if printf '%s' "$BODY" | grep -qE '[0-9]+\.[0-9]{3,}'; then FAIL=$((FAIL+1)); echo "FAIL  detail body has long decimals"; else PASS=$((PASS+1)); echo "PASS  detail body has no long decimals"; fi
 
 echo "== Phase 2: auth =="
 # Register the Admin (allowlisted Gmail) + a normal user.

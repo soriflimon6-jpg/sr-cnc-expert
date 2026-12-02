@@ -89,7 +89,7 @@ img { max-width: 100%; }
   padding: 10px 16px; position: sticky; top: 0; z-index: 20;
   border-bottom: 2px solid var(--gold);
 }
-.topbar .logo { height: 44px; width: auto; }
+.topbar .logo { height: 56px; width: auto; }
 .brand-name {
   font-family: 'Montserrat', sans-serif; font-weight: 800; letter-spacing: .06em;
   color: var(--gold); font-size: 20px; line-height: 1.1; text-decoration: none;
