@@ -55,6 +55,7 @@ async function loadPage(path) {
   check('HOME guest lang toggle hidden', doc.getElementById('langToggle').hidden === true);
   check('HOME guest no auth slot', doc.getElementById('srAuthSlot') === null);
   check('HOME guest no admin link', doc.querySelector('.sr-admin-link') === null);
+  check('HOME guest no teach link', doc.querySelector('.sr-teach-link') === null);
   // No clutter: no 5-button dashboard visible, no units notice, no long boxes.
   check('HOME guest no 5 buttons visible', doc.getElementById('signedInHome').hidden === true && doc.querySelectorAll('#signedInHome .big-btn').length === 5);
   check('HOME guest no units notice visible', doc.querySelector('#guestLanding .notice') === null);
@@ -79,8 +80,12 @@ async function loadPage(path) {
   home.window.SR_SET_LANG('bn');
   await sleep(200);
   check('HOME landing flips to BN', signupBtn?.textContent === 'অ্যাকাউন্ট খুলুন', signupBtn?.textContent);
+  check('HOME title flips to BN', home.window.document.title === 'SR CNC EXPERT — হোম', home.window.document.title);
   check('HOME landing popular flips to BN', doc.querySelector('#guestLanding .section-title')?.textContent === 'জনপ্রিয় ডিজাইন', doc.querySelector('#guestLanding .section-title')?.textContent);
   check('HOME landing popular names flip to BN', popular[0]?.querySelector('.popular-name')?.textContent === 'খাট ৮৮৯', popular[0]?.querySelector('.popular-name')?.textContent);
+  home.window.SR_SET_LANG('en');
+  await sleep(200);
+  check('HOME title flips back to EN', home.window.document.title === 'SR CNC EXPERT — Home', home.window.document.title);
   home.window.close();
 }
 
@@ -98,10 +103,31 @@ async function registerOrLogin(body) {
       body: JSON.stringify({ identifier: body.email || body.username, password: body.password }),
     }).then((x) => x.json());
   }
+  if (!r.token) {
+    // Login can be 429 right after verify-phase5.sh's login-burst check
+    // burned the 15-minute failure budget — register a fresh throwaway
+    // user instead of failing the whole run on sequencing.
+    const stamp = Date.now().toString(36);
+    r = await fetch(BASE + '/api/auth/register', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ...body, username: `${body.username}-${stamp}`, email: `smoke-${stamp}@example.com` }),
+    }).then((x) => x.json());
+  }
   return r.token;
 }
 async function loadAuthedHome(token) {
   const dom = await JSDOM.fromURL(BASE + '/', {
+    runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true,
+    beforeParse(window) {
+      window.fetch = (input, init) => fetch(new URL(input, window.location.href), init);
+      window.localStorage.setItem('sr-cnc-token', token);
+    },
+  });
+  await sleep(3000);
+  return dom;
+}
+async function loadAuthedPage(path, token) {
+  const dom = await JSDOM.fromURL(BASE + path, {
     runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true,
     beforeParse(window) {
       window.fetch = (input, init) => fetch(new URL(input, window.location.href), init);
@@ -126,6 +152,12 @@ async function loadAuthedHome(token) {
   check('HOME signed-in lang toggle visible', doc.getElementById('langToggle').hidden === false);
   check('HOME signed-in auth slot shows user', doc.getElementById('srAuthSlot')?.textContent.includes('Smoke User'), doc.getElementById('srAuthSlot')?.textContent);
   check('HOME non-admin has NO admin link', doc.querySelector('.sr-admin-link') === null);
+  check('HOME non-admin has NO teach link', doc.querySelector('.sr-teach-link') === null);
+  // The 5 home buttons must not all point at the same place: All Designs
+  // goes to /library, Categories to /library#categories (the chips row).
+  const hrefs = [...buttons].map((b) => b.getAttribute('href'));
+  check('HOME 5 buttons not all same href', new Set(hrefs).size > 1, hrefs.join(', '));
+  check('HOME categories button -> /library#categories', hrefs[2] === '/library#categories', hrefs[2]);
   // EN -> BN toggle (the real button, now visible after login). After the
   // switch to Bengali the button reads 'English' (tap to go back).
   doc.getElementById('langToggle').click();
@@ -163,6 +195,10 @@ async function loadAuthedHome(token) {
     check('HOME admin entrance link present', !!adminLink);
     check('HOME admin entrance link href', adminLink?.getAttribute('href') === '/admin.html', adminLink?.getAttribute('href'));
     check('HOME admin entrance link text (en)', adminLink?.textContent.includes('Admin'), adminLink?.textContent);
+    const teachLink = doc.querySelector('.sr-teach-link');
+    check('HOME admin teach link present', !!teachLink);
+    check('HOME admin teach link href', teachLink?.getAttribute('href') === '/teach.html', teachLink?.getAttribute('href'));
+    check('HOME admin teach link text (en)', teachLink?.textContent.includes('Teach'), teachLink?.textContent);
     dom.window.close();
   }
 }
@@ -178,7 +214,8 @@ async function loadAuthedHome(token) {
   check('LIBRARY 18 cards', cards.length === 18, `${cards.length} found`);
   check('LIBRARY count line (en)', doc.getElementById('count').textContent.includes('18 designs'), doc.getElementById('count').textContent);
   check('LIBRARY first card href', cards[0]?.getAttribute('href')?.startsWith('/design?id='), cards[0]?.getAttribute('href'));
-  check('LIBRARY chips', doc.querySelectorAll('#chips .chip').length === 8, `${doc.querySelectorAll('#chips .chip').length} chips (All + 7)`);
+  check('LIBRARY chips', doc.querySelectorAll('#categories .chip').length === 8, `${doc.querySelectorAll('#categories .chip').length} chips (All + 7)`);
+  check('LIBRARY title (en, default)', lib.window.document.title === 'SR CNC EXPERT — Design Library', lib.window.document.title);
   // search খাট -> 8
   const search = doc.getElementById('search');
   search.value = 'খাট';
@@ -194,6 +231,7 @@ async function loadAuthedHome(token) {
   doc.getElementById('langToggle').click();
   await sleep(400);
   check('LIBRARY h1 (bn)', h1.textContent === 'ডিজাইন লাইব্রেরি', h1.textContent);
+  check('LIBRARY title (bn)', lib.window.document.title === 'SR CNC EXPERT — ডিজাইন লাইব্রেরি', lib.window.document.title);
   check('LIBRARY count line (bn)', doc.getElementById('count').textContent.includes('১৮টি ডিজাইন'), doc.getElementById('count').textContent);
   lib.window.close();
 }
@@ -233,6 +271,11 @@ async function loadAuthedHome(token) {
   check('LOGIN signup form present', !!doc.getElementById('signupForm'));
   check('LOGIN google button present', !!doc.getElementById('googleLoginBtn'));
   check('LOGIN google button (en)', doc.getElementById('googleLoginBtn')?.textContent.includes('Continue with Google'), doc.getElementById('googleLoginBtn')?.textContent?.trim());
+  // Back-link text must match its destination (home, not the library).
+  const backLink = doc.querySelector('.back-link');
+  check('LOGIN back-link href is home', backLink?.getAttribute('href') === '/', backLink?.getAttribute('href'));
+  check('LOGIN back-link text says home', (backLink?.textContent || '').toLowerCase().includes('home'), backLink?.textContent);
+  check('LOGIN title (en, default)', login.window.document.title === 'SR CNC EXPERT — Sign In', login.window.document.title);
   login.window.close();
 }
 
@@ -275,8 +318,8 @@ async function loadAuthedHome(token) {
 {
   // SW cache version served to clients.
   const sw = await (await fetch(BASE + '/sw.js')).text();
-  check('SW cache is v8', sw.includes('sr-cnc-expert-v8'), sw.match(/sr-cnc-expert-v\d+/)?.[0]);
-  check('SW does not reference v7 cache', !sw.includes('sr-cnc-expert-v7'));
+  check('SW cache is v9', sw.includes('sr-cnc-expert-v9'), sw.match(/sr-cnc-expert-v\d+/)?.[0]);
+  check('SW does not reference v8 cache', !sw.includes('sr-cnc-expert-v8'));
   // Header + hero on a fresh home load.
   const home = await loadPage('/');
   const doc = home.window.document;
@@ -346,6 +389,83 @@ async function loadAuthedHome(token) {
   // Flipped: svgY = minCadY + maxCadY - cadY, so maxCadY -> minSvgY.
   check('SVG flip maps max CAD-Y to min SVG-Y', Math.abs((minCadY + maxCadY - maxCadY) - minSvgY) < 1.5, `minSvgY ${minSvgY.toFixed(2)} vs expected ${minCadY.toFixed(2)}`);
   check('SVG flip preserves Y range', Math.abs((maxSvgY - minSvgY) - (maxCadY - minCadY)) < 1.5, `svg range ${(maxSvgY - minSvgY).toFixed(1)} vs cad range ${(maxCadY - minCadY).toFixed(1)}`);
+}
+
+// --- Final polish (2026-12-03): parity fixes from audit worker P ---
+{
+  // Viewport meta on every page.
+  const pages = ['/', '/library.html', '/design.html', '/login.html', '/admin.html', '/teach.html', '/upload.html', '/projects.html', '/new-design.html'];
+  for (const p of pages) {
+    const html = await (await fetch(BASE + p)).text();
+    check(`VIEWPORT meta on ${p}`, html.includes('name="viewport" content="width=device-width, initial-scale=1"'));
+  }
+  const css = await (await fetch(BASE + '/css/app.css')).text();
+  const teachHtml = await (await fetch(BASE + '/teach.html')).text();
+  // Tap targets: min-height 44px (or vertical padding >= 12px) in CSS text.
+  function ruleFor(src, selector) {
+    const esc = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const m = src.match(new RegExp(esc + '\\s*\\{[^}]*\\}'));
+    return m ? m[0] : '';
+  }
+  function hasTapTarget(src, selector) {
+    const rule = ruleFor(src, selector);
+    if (/min-height:\s*44px/.test(rule)) return true;
+    const pad = rule.match(/padding:\s*(\d+)px/);
+    return !!pad && Number(pad[1]) >= 12;
+  }
+  for (const sel of ['.lang-toggle', '.nav-link', '.chip', '.view-tab', '.btn.small']) {
+    check(`CSS tap target ${sel} >=44px`, hasTapTarget(css, sel), ruleFor(css, sel).replace(/\s+/g, ' ').slice(0, 120));
+  }
+  check('CSS tap target .btn-secondary >=44px (teach)', hasTapTarget(teachHtml, '.btn-secondary'));
+  // No element matching those selectors is display:none below 640px
+  // (only .brand-sub may hide there). Brace-scan each max-width:640px block.
+  function mediaBlocks(src, query) {
+    const blocks = [];
+    let idx = src.indexOf(query);
+    while (idx !== -1) {
+      const open = src.indexOf('{', idx);
+      let depth = 0; let i = open;
+      for (; i < src.length; i++) { if (src[i] === '{') depth++; else if (src[i] === '}') { depth--; if (depth === 0) break; } }
+      blocks.push(src.slice(open + 1, i));
+      idx = src.indexOf(query, i);
+    }
+    return blocks;
+  }
+  const smallBlocks = mediaBlocks(css, '@media (max-width: 640px)');
+  const smallCss = smallBlocks.map((b) => b.replace(/\.brand-sub\s*\{\s*display:\s*none;\s*\}/, '')).join('\n');
+  check('CSS no display:none below 640px except .brand-sub', !/display:\s*none/.test(smallCss), smallCss.replace(/\s+/g, ' ').slice(0, 160));
+  // .kv dd hash-overflow guard; headings >= 24px.
+  check('CSS .kv dd overflow-wrap', /\.kv dd\s*\{[^}]*overflow-wrap:\s*anywhere/.test(css) || /\.kv dd\s*\{[^}]*word-break:/.test(css));
+  const h2Size = (sel) => { const m = ruleFor(css, sel).match(/font-size:\s*(\d+)px/); return m ? Number(m[1]) : 0; };
+  check('CSS .panel h2 >=24px', h2Size('.panel h2') >= 24, `${h2Size('.panel h2')}px`);
+  check('CSS .form-panel h2 >=24px', h2Size('.form-panel h2') >= 24, `${h2Size('.form-panel h2')}px`);
+  // No width-gating in client JS (responsive CSS only).
+  const jsFiles = ['i18n.js', 'auth.js', 'home.js', 'library.js', 'design.js', 'admin.js', 'teach.js', 'upload.js', 'projects.js', 'new-design.js', 'learn.js'];
+  for (const f of jsFiles) {
+    const src = await (await fetch(BASE + '/js/' + f)).text();
+    check(`JS no width-gating in ${f}`, !/innerWidth|matchMedia/.test(src));
+  }
+  // Form fields must be 16px (no iOS zoom-on-focus).
+  check('CSS input/select.field font-size 16px', /input\.field,\s*select\.field\s*\{[^}]*font-size:\s*16px/.test(css));
+  check('CSS textarea.field font-size 16px', /textarea\.field\s*\{[^}]*font-size:\s*16px/.test(css));
+}
+
+// --- New design result links to its detail page ---
+{
+  const token = await registerOrLogin({ displayName: 'Smoke User', username: 'smokeuser1', password: 'SmokePass123', email: 'smokeuser1@example.com' });
+  check('NEWDESIGN user signed in', typeof token === 'string' && token.length > 10);
+  const dom = await loadAuthedPage('/new-design.html', token);
+  const doc = dom.window.document;
+  check('NEWDESIGN forms visible when signed in', doc.getElementById('forms').hidden === false);
+  doc.getElementById('mWidth').value = '1800';
+  doc.getElementById('mHeight').value = '2000';
+  doc.getElementById('measureForm').dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true }));
+  await sleep(3000);
+  const link = doc.querySelector('#resultList a[href^="/design.html?id="]');
+  check('NEWDESIGN result links to /design.html?id=', !!link, link?.getAttribute('href'));
+  const projLink = doc.querySelector('#resultList a[href="/projects.html"]');
+  check('NEWDESIGN result links to Projects', !!projLink);
+  dom.window.close();
 }
 
 console.log(`\nSMOKE: ${pass} passed, ${fail} failed`);

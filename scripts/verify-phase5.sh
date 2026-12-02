@@ -27,7 +27,40 @@ echo "== Phase 1: public library + exports =="
 C=$(code "$BASE/api/health"); BODY=$(cat /tmp/sr-body)
 check "health 200" 200 "$C"; check_contains "health phase 5" "$BODY" '"phase":5'
 check_contains "health db ok" "$BODY" '"db":"ok"'
+
+echo "== Owner flow (runs FIRST: public exports below need a signed-in session) =="
+# The Admin account is PRE-SEEDED passwordless (migrations/0004), so
+# registering that identity is refused with 409 — nobody can squat it
+# before the owner. This replaces the old "register the Admin" step.
+C=$(curl -s -o /tmp/sr-body -w '%{http_code}' -X POST "$BASE/api/auth/register" -H 'content-type: application/json' -d '{"displayName":"SR Limon Sharif","username":"srlimonsharif","password":"AdminPass123","email":"soriflimon6@gmail.com","phone":"01707067061"}')
+check "register allowlisted Admin 409" 409 "$C"
+# First-PIN bootstrap (no session): names the pre-seeded Admin account.
+# Tolerant of a re-run without cleanup: if the PIN is already set the
+# bootstrap is closed and the login below (known test password) is used.
+PINBOOT=$(curl -s -X POST "$BASE/api/admin/pin-setup" -H 'content-type: application/json' -d '{"identifier":"soriflimon6@gmail.com","newPin":"123456"}')
+if printf '%s' "$PINBOOT" | grep -q '"ok":true'; then
+  PASS=$((PASS+1)); echo "PASS  first-PIN bootstrap ok"
+  C=$(curl -s -o /tmp/sr-body -w '%{http_code}' -X POST "$BASE/api/auth/first-password" -H 'content-type: application/json' -d '{"identifier":"soriflimon6@gmail.com","pin":"123456","newPassword":"AdminPass123"}')
+  check "owner first-password 200" 200 "$C"
+else
+  echo "NOTE  first-PIN bootstrap not ok (PIN already set from an earlier run?) — trying the known test password instead"
+  printf '%s\n' "$PINBOOT"
+fi
+LOGIN=$(curl -s -X POST "$BASE/api/auth/login" -H 'content-type: application/json' -d '{"identifier":"soriflimon6@gmail.com","password":"AdminPass123"}')
+ADMIN_TOKEN=$(echo "$LOGIN" | jget "d['token']")
+check_contains "owner Admin login ok" "$LOGIN" '"isAdmin":true'
+ME=$(curl -s "$BASE/api/auth/me" -H "authorization: Bearer $ADMIN_TOKEN")
+check_contains "owner me isAdmin" "$ME" '"isAdmin":true'
+
 C=$(code "$BASE/"); check "home 200" 200 "$C"
+echo "== Guest landing (pre-login) =="
+HOME_BODY=$(curl -s "$BASE/")
+check_contains "guest home dashboard hidden" "$HOME_BODY" 'id="signedInHome" hidden'
+check_contains "guest home nav row hidden" "$HOME_BODY" 'data-i18n="nav.home" hidden'
+check_contains "guest home lang toggle hidden" "$HOME_BODY" 'id="langToggle" type="button" hidden'
+check_contains "guest home English title" "$HOME_BODY" '<title>SR CNC EXPERT — Home</title>'
+check_contains "guest home html lang en" "$HOME_BODY" '<html lang="en">'
+C=$(code "$BASE/api/auth/google"); check "google login without credentials 501" 501 "$C"
 C=$(code "$BASE/library"); check "library page 200" 200 "$C"
 C=$(code "$BASE/api/designs"); BODY=$(cat /tmp/sr-body)
 check "designs 200" 200 "$C"; check_num "designs count 18" "$(echo "$BODY" | jget "d['count']")" 18
@@ -36,25 +69,28 @@ check "categories 200" 200 "$C"; check_num "categories count 7" "$(echo "$BODY" 
 C=$(code "$BASE/api/designs/khat889"); BODY=$(cat /tmp/sr-body)
 check "detail khat889 200" 200 "$C"
 check_num "detail polylines 1522" "$(echo "$BODY" | jget "d['polylines']")" 1522
-C=$(code "$BASE/api/designs/khat889/export?format=dxf"); SIZE=$(wc -c < /tmp/sr-body)
+# Public exports now require a signed-in session (policy: guests get
+# 401 — the design page prompts for login instead of a bare 401).
+C=$(curl -s -o /tmp/sr-body -w '%{http_code}' "$BASE/api/designs/khat889/export?format=dxf" -H "authorization: Bearer $ADMIN_TOKEN"); SIZE=$(wc -c < /tmp/sr-body)
 check "DXF export 200" 200 "$C"; check_contains "DXF header" "$(head -c 200 /tmp/sr-body)" "SECTION"
 echo "      DXF size: $SIZE bytes"
 cp /tmp/sr-body /tmp/sr-khat889.dxf
-C=$(code "$BASE/api/designs/khat889/export?format=svg"); SIZE=$(wc -c < /tmp/sr-body)
+C=$(curl -s -o /tmp/sr-body -w '%{http_code}' "$BASE/api/designs/khat889/export?format=svg" -H "authorization: Bearer $ADMIN_TOKEN"); SIZE=$(wc -c < /tmp/sr-body)
 check "SVG export 200" 200 "$C"; check_contains "SVG valid xml" "$(head -c 200 /tmp/sr-body)" "<svg"
 echo "      SVG size: $SIZE bytes"
-C=$(code "$BASE/api/designs/khat889/export?format=stl&thickness=18")
+C=$(curl -s -o /tmp/sr-body -w '%{http_code}' "$BASE/api/designs/khat889/export?format=stl&thickness=18" -H "authorization: Bearer $ADMIN_TOKEN")
 check "STL export 200" 200 "$C"
-STL_HDR=$(curl -s -D - -o /tmp/sr-stl.stl "$BASE/api/designs/khat889/export?format=stl&thickness=18")
+STL_HDR=$(curl -s -D - -o /tmp/sr-stl.stl "$BASE/api/designs/khat889/export?format=stl&thickness=18" -H "authorization: Bearer $ADMIN_TOKEN")
 check_contains "STL header extruded" "$STL_HDR" "x-sr-cnc-extruded-contours: 306"
 check_contains "STL header units unknown" "$STL_HDR" "x-sr-cnc-units: unknown"
 check_contains "STL body solid" "$(head -c 200 /tmp/sr-stl.stl)" "solid"
+C=$(code "$BASE/api/designs/khat889/export?format=dxf"); check "guest export public design 401" 401 "$C"
 C=$(code "$BASE/api/designs/khat889/export?format=pdf"); check "export format=pdf 400" 400 "$C"
 C=$(code "$BASE/api/designs/nope123"); check "detail unknown id 404" 404 "$C"
 C=$(code "$BASE/api/designs/BAD-ID!"); check "detail bad id chars 400" 400 "$C"
 C=$(code "$BASE/manifest.webmanifest"); check "manifest 200" 200 "$C"
 C=$(code "$BASE/sw.js"); BODY=$(cat /tmp/sr-body)
-check "sw.js 200" 200 "$C"; check_contains "sw cache v6" "$BODY" "sr-cnc-expert-v6"
+check "sw.js 200" 200 "$C"; check_contains "sw cache v9" "$BODY" "sr-cnc-expert-v9"
 check_contains "sw caches logo-final" "$BODY" "logo-final.webp"
 # (Quoted forms only: the sw.js header comment names the removed files.)
 if printf '%s' "$BODY" | grep -q "'/js/app.js'"; then FAIL=$((FAIL+1)); echo "FAIL  sw precache still lists /js/app.js"; else PASS=$((PASS+1)); echo "PASS  sw precache has no /js/app.js"; fi
@@ -67,14 +103,23 @@ if printf '%s' "$BODY" | grep -qE '[0-9]+\.[0-9]{3,}'; then FAIL=$((FAIL+1)); ec
 C=$(code "$BASE/api/designs/khat889"); BODY=$(cat /tmp/sr-body)
 if printf '%s' "$BODY" | grep -qE '[0-9]+\.[0-9]{3,}'; then FAIL=$((FAIL+1)); echo "FAIL  detail body has long decimals"; else PASS=$((PASS+1)); echo "PASS  detail body has no long decimals"; fi
 
-echo "== Phase 2: auth =="
-# Register the Admin (allowlisted Gmail) + a normal user.
-ADMIN_REG=$(curl -s -X POST "$BASE/api/auth/register" -H 'content-type: application/json' -d '{"displayName":"SR Limon Sharif","username":"srlimonsharif","password":"AdminPass123","email":"soriflimon6@gmail.com","phone":"01707067061"}')
-ADMIN_TOKEN=$(echo "$ADMIN_REG" | jget "d['token']")
-check_contains "admin register isAdmin" "$ADMIN_REG" '"isAdmin":true'
+echo "== Phase 2: auth (owner flow already ran above) =="
+# The Admin identity is pre-seeded (0004): registering it again is 409.
+C=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$BASE/api/auth/register" -H 'content-type: application/json' -d '{"displayName":"SR Limon Sharif","username":"srlimonsharif","password":"AdminPass123","email":"soriflimon6@gmail.com","phone":"01707067061"}')
+check "register allowlisted Admin again 409" 409 "$C"
+# A normal user can still register. Idempotent across re-runs without
+# cleanup: if the user already exists, log in instead.
 USER_REG=$(curl -s -X POST "$BASE/api/auth/register" -H 'content-type: application/json' -d '{"displayName":"Test User","username":"testuser1","password":"UserPass123","email":"testuser1@example.com"}')
 USER_TOKEN=$(echo "$USER_REG" | jget "d['token']")
-check_contains "user register not admin" "$USER_REG" '"isAdmin":false'
+if [ -z "$USER_TOKEN" ] || [ "$USER_TOKEN" = "None" ]; then
+  USER_LOGIN=$(curl -s -X POST "$BASE/api/auth/login" -H 'content-type: application/json' -d '{"identifier":"testuser1@example.com","password":"UserPass123"}')
+  USER_TOKEN=$(echo "$USER_LOGIN" | jget "d['token']")
+  check_contains "user re-login not admin" "$USER_LOGIN" '"isAdmin":false'
+else
+  check_contains "user register not admin" "$USER_REG" '"isAdmin":false'
+fi
+ME_USER=$(curl -s "$BASE/api/auth/me" -H "authorization: Bearer $USER_TOKEN")
+check_contains "non-admin me not admin" "$ME_USER" '"isAdmin":false'
 LOGIN=$(curl -s -X POST "$BASE/api/auth/login" -H 'content-type: application/json' -d '{"identifier":"soriflimon6@gmail.com","password":"AdminPass123"}')
 ADMIN_TOKEN2=$(echo "$LOGIN" | jget "d['token']")
 check_contains "admin login ok" "$LOGIN" '"isAdmin":true'
@@ -88,11 +133,13 @@ C=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/api/admin/feed" -H "authorizat
 check "non-admin admin feed 403" 403 "$C"
 C=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/api/admin/settings" -H "authorization: Bearer $USER_TOKEN")
 check "non-admin settings 403" 403 "$C"
-# PIN setup (first time, no PIN set in local D1) + unlock.
-PINSET=$(curl -s -X POST "$BASE/api/admin/pin-setup" -H "authorization: Bearer $ADMIN_TOKEN2" -H 'content-type: application/json' -d '{"newPin":"123456"}')
-check_contains "PIN setup first time" "$PINSET" '"ok":true'
+# PIN setup: the PIN was already set by the owner flow above, so setting
+# it again without the old PIN is 400, and the unauthenticated first-PIN
+# bootstrap is closed for good (401 — an Admin session is required now).
 C=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$BASE/api/admin/pin-setup" -H "authorization: Bearer $ADMIN_TOKEN2" -H 'content-type: application/json' -d '{"newPin":"123456"}')
 check "PIN setup again without oldPin 400" 400 "$C"
+C=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$BASE/api/admin/pin-setup" -H 'content-type: application/json' -d '{"identifier":"soriflimon6@gmail.com","newPin":"123456"}')
+check "PIN bootstrap closed once PIN exists 401" 401 "$C"
 UNLOCK=$(curl -s -X POST "$BASE/api/admin/pin-unlock" -H "authorization: Bearer $ADMIN_TOKEN2" -H 'content-type: application/json' -d '{"pin":"123456"}')
 UNLOCK_TOKEN=$(echo "$UNLOCK" | jget "d['unlockToken']")
 check_contains "PIN unlock ok" "$UNLOCK" '"unlockToken"'
@@ -167,8 +214,10 @@ EOF
 else
   echo "SKIP  admin DXF ezdxf re-open (ezdxf not installed; DXF size/header checks above still stand)"
 fi
-# Public behaviour unchanged: guest still gets a public design + export.
+# Public behaviour unchanged: guest still gets a public design's detail…
 C=$(code "$BASE/api/designs/khat889"); check "guest detail public design still 200" 200 "$C"
+# …but its export now needs a signed-in session (401 by policy, see Phase 1).
+C=$(code "$BASE/api/designs/khat889/export?format=dxf"); check "guest export public design 401 (policy)" 401 "$C"
 
 echo "== Phase 3: learning =="
 RATIOS=$(curl -s "$BASE/api/learn/ratios")
@@ -244,8 +293,13 @@ check_contains "upload request created" "$REQ" '"status":"pending"'
 C=$(curl -s -o /tmp/sr-body -w '%{http_code}' -X POST "$BASE/api/admin/upload-requests/$REQ_ID/decide" "${AHDR[@]}" -H 'content-type: application/json' -d '{"status":"approved"}')
 check "upload request approve 200" 200 "$C"
 check_contains "upload request approved" "$(cat /tmp/sr-body)" '"status":"approved"'
-# Backup: no secrets + restore round-trip.
+# Backup: no secrets + restore round-trip. Backup v2 embeds file BLOBs
+# (5 MB/file, 25 MB total) in `files`; over-cap files are listed in
+# `excludedFiles` instead of silently dropped.
 curl -s "$BASE/api/admin/backup" "${AHDR[@]}" -o /tmp/sr-backup.json
+check_contains "backup v2 version" "$(cat /tmp/sr-backup.json)" '"version": 2'
+check_contains "backup v2 has files array" "$(cat /tmp/sr-backup.json)" '"files"'
+check_contains "backup v2 has excludedFiles array" "$(cat /tmp/sr-backup.json)" '"excludedFiles"'
 if grep -q "password_hash\|admin_pin_hash" /tmp/sr-backup.json; then FAIL=$((FAIL+1)); echo "FAIL  backup contains a secret hash"; else PASS=$((PASS+1)); echo "PASS  backup has NO password_hash/admin_pin_hash"; fi
 BEFORE=$(python3 -c "import json; d=json.load(open('/tmp/sr-backup.json')); print({k: len(v) for k,v in d['tables'].items()})")
 echo "      backup counts: $BEFORE"
@@ -263,7 +317,7 @@ echo "== Rate limits (LAST: they consume the per-IP budgets) =="
 # used part of the 30/min budget, so at least one 429 must appear.
 OK200=0; N429=0
 for i in $(seq 1 31); do
-  S=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/api/designs/khat889/export?format=svg")
+  S=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/api/designs/khat889/export?format=svg" -H "authorization: Bearer $ADMIN_TOKEN")
   if [ "$S" = 200 ]; then OK200=$((OK200+1)); elif [ "$S" = 429 ]; then N429=$((N429+1)); fi
 done
 echo "      export burst: 200 x $OK200, 429 x $N429 (of 31)"

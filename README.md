@@ -1,8 +1,10 @@
-# SR CNC EXPERT — Public Rebuild (Phases 1–5)
+# SR CNC EXPERT — Public Rebuild (Phase 5 + landing + auth security)
 
-**Owner:** SR Limon Sharif · **Status:** Phases 1–5 built and verified locally — NOT deployed yet.
-The live site (https://sr-cnc-expert.pages.dev) is still the Phase 1 build; see
-[Next deploy](#next-deploy) for the exact steps to ship this version.
+**Owner:** SR Limon Sharif · **Status:** Phase 5 + landing redesign + Google
+OAuth + English default + auth security (migration 0004) built and verified
+locally — NOT deployed yet. The live site (https://sr-cnc-expert.pages.dev)
+is still the Phase 1 build; see [Next deploy](#next-deploy) for the exact
+steps to ship this version.
 **Stack:** Cloudflare Pages + Workers + D1, TypeScript, $0/month at this scale.
 **Source spec:** the Master Blueprint (`~/workspace/your_files/SR_CNC_EXPERT_Master_Blueprint.md`)
 and the current Muse app (slug `sr-cnc-expert`), which cannot be made public
@@ -13,25 +15,26 @@ and the current Muse app (slug `sr-cnc-expert`), which cannot be made public
 > never assumes mm or inch. Do not run a file on a CNC machine until the owner
 > confirms the unit for that file.
 
-## What is built (Phases 1–5)
+## What is built (Phases 1–5 + landing + auth security)
 
 | Phase | What it is |
 |---|---|
-| 1 | Public library + real CAD export: 18 real designs parsed from the owner's DXF files, Bengali-first library, design detail (2D real, 2.5D/3D honestly labelled illustrative), DXF/SVG/STL export generated from stored geometry. |
-| 1b | Final KHAN logo/banner everywhere (recomposed mobile banner, founder portrait, icons), brand colours/fonts. |
+| 1 | Public library + real CAD export: 18 real designs parsed from the owner's DXF files, library, design detail (2D real, 2.5D/3D honestly labelled illustrative), DXF/SVG/STL export generated from stored geometry. |
+| 1b | Final KHAN logo/banner everywhere (owner's original banner, fully visible, founder portrait, icons), brand colours/fonts. |
 | 2 | Auth/Admin: register/login, per-device sessions, first-password via Admin PIN, PIN setup/unlock, Admin recognition by allowlist (soriflimon6@gmail.com / srlimonsharif), Admin settings/users, rate limits; PBKDF2-SHA256 via WebCrypto. No default Admin password/PIN anywhere. |
 | 3 | Learning system: learned ratios (per-design + per-category), Admin teaching library (video/guide links → candidate knowledge → tried → learned → approved skill library), learning feed, publish/unpublish of private designs (LEARNSMALL1 seeded private). |
 | 4 | Admin panel + uploads + dashboard: 5-button home, library moved to `/library`, Admin-only photo/learning/backup uploads, customer personal DXF/SVG/STL storage (photos rejected with a Bengali message), projects, measurement/learned-style generation, upload-permission requests, backup/restore, activity log. |
-| 5 | i18n completion + offline + fixes + full verification: all 310 BN+EN strings in one table (`public/js/i18n.js`); the auth.js i18n-clobbering bug fixed at the source (workaround file deleted); service worker v5 with the current brand files/pages; Admin-private design gap fixed (private designs need a signed-in Admin, everyone else gets the same 404); `scripts/verify-phase5.sh` (93 checks) + extended DOM smoke test (37 checks), both green locally. |
+| 5 | i18n completion + offline + fixes + full verification: all 330 BN+EN strings in one table (`public/js/i18n.js`); the auth.js i18n-clobbering bug fixed at the source (workaround file deleted); service worker v9 with the current brand files/pages; Admin-private design gap fixed (private designs need a signed-in Admin, everyone else gets the same 404); `scripts/verify-phase5.sh` + extended DOM smoke test (`scripts/dom-smoke-test.mjs`), both green locally. |
+| 5b | Landing redesign + Google OAuth + English default + auth security (migrations/0004): pre-login landing = original banner → big gold Montserrat Bold name → short English-first description → Sign Up / Sign In / Google login → popular designs → contact, no nav/buttons before login; Google OAuth 2.0 sign-in (needs the one-time free setup in `docs/GOOGLE_LOGIN_SETUP.md` — client ID/secret via `wrangler secret put`; NOT VERIFIED live without real credentials); English is the default language (Bengali via toggle, preference stored); pre-seeded passwordless Admin account (registering that identity → 409); first-PIN bootstrap (no session) → first password → Admin login; session expiry (30 days, sliding); D1-backed auth rate limits; public-design downloads require a signed-in session (guests → 401); backup v2 embeds file BLOBs (5 MB/file, 25 MB total, over-cap files listed as excluded); dynamic `<title>` per language; About-section WhatsApp/call/email buttons; 44px tap targets; Teach entrance link next to the Admin entrance (Admin-only). |
 
 ## Pages
 
 | Route | What it is |
 |---|---|
-| `/` | Home: banner, online/offline indicator + offline banner, exactly 5 big buttons (All Designs, Upload, Categories, My Projects, Build a New Design), upload-permission request form, About + founder portrait, contact card. No designs load here. |
-| `/library` | Design library: 18 public designs, 7 category chips, search, counts. `?category=almari` pre-selects a category. |
-| `/design?id=…` | Design detail: real SVG preview, original render PNG, bounds/entities, DXF/SVG/STL downloads, 2D / 2.5D / 3D tabs (2.5D/3D are the same geometry with an illustrative effect + written disclaimer). Downloads are blocked while offline. |
-| `/login` | Sign in / create account / first-time password setup (Admin PIN). |
+| `/` | Home. **Before login:** ONLY the original banner (fully visible) → big gold Montserrat Bold "SR CNC EXPERT" → short English-first description → Sign Up / Sign In / Google login → popular designs → contact. No nav row, no 5-button dashboard, no other buttons before login. **After login:** the 5-button dashboard (All Designs, Upload, Categories → `/library#categories`, My Projects, Build a New Design), upload-permission request form, About + founder portrait (with WhatsApp/call/email buttons), contact card. No designs load here. |
+| `/library` | Design library: 18 public designs, 7 category chips (`#categories`), search, counts. `?category=almari` pre-selects a category. |
+| `/design?id=…` | Design detail: real SVG preview, original render PNG, bounds/entities, DXF/SVG/STL downloads, 2D / 2.5D / 3D tabs (2.5D/3D are the same geometry with an illustrative effect + written disclaimer). Downloads require a signed-in session (guests get 401) and are blocked while offline. |
+| `/login` | Sign in / create account / first-time password setup (Admin PIN) / Google login. |
 | `/admin` | Admin panel (Admin + PIN unlock): publish queue, learned library + feed, teaching materials, users, activity, upload requests, settings, backup export/restore, PIN setup. Guests/non-admins see a denial and no data is fetched. |
 | `/teach` | Admin-only "teach the software": paste a video/guide link + skill description. Automatic video analysis is NOT implemented — the written skill is the basis of learning (stated on the page). |
 | `/upload` | Uploads: Admin sees all kinds (design/photo/learning/backup); signed-in users see design files only (DXF/SVG/STL, max 25 MB). Blocked offline. |
@@ -42,7 +45,7 @@ and the current Muse app (slug `sr-cnc-expert`), which cannot be made public
 
 ```bash
 npm install
-npm run db:migrate:local   # apply migrations/0001+0002+0003 to local D1
+npm run db:migrate:local   # apply migrations/0001–0004 to local D1
 # seed the 18 designs (chunked file — plain seed.sql fails SQLITE_TOOBIG):
 npx wrangler d1 execute sr-cnc-expert --local --file=seed/seed-chunked.sql
 # seed learning data (25 knowledge + 9 teaching + LEARNSMALL1, idempotent):
@@ -108,6 +111,7 @@ publishes a private design.
 | `migrations/0001_init.sql` | `users`, `sessions`, `designs`, `knowledge`, `learned_designs`, `teaching_materials`, `projects`, `upload_requests`, `activity` |
 | `migrations/0002_auth.sql` | `settings` (Admin allowlist seeded: `soriflimon6@gmail.com`, `srlimonsharif`; `admin_pin_hash` NOT seeded), `admin_unlocks` (30-min PIN unlock tokens) |
 | `migrations/0003_uploads.sql` | `user_files` (uploaded files as BLOBs, private by default), `designs.provenance` (`measurement` \| `learned-style` \| `upload`, NULL for the 18 seeded designs) |
+| `migrations/0004_admin_seed.sql` | **Must be applied remotely at deploy time** (`wrangler d1 migrations apply sr-cnc-expert --remote`). Pre-seeds the passwordless Admin account (`soriflimon6@gmail.com` / `srlimonsharif`, `is_admin=1`, `password_hash` NULL — `INSERT … WHERE NOT EXISTS`, idempotent); adds `sessions.expires_at` (30-day sliding expiry, backfilled); adds `auth_attempts` (D1-backed auth-failure counting). |
 
 ## API (Pages Functions, `functions/api/`)
 
@@ -122,14 +126,16 @@ everyone else gets the same 404 as an unknown id (existence is never leaked).
 | `GET /api/designs` | Public designs, `?category=` filter; no geometry payload |
 | `GET /api/categories` | 7 categories with public counts |
 | `GET /api/designs/:id` | One design incl. full stored geometry (Admin-only for private designs) |
-| `GET /api/designs/:id/export?format=dxf\|svg\|stl&thickness=18` | **Real file** generated from stored geometry; `Content-Disposition: attachment`. STL extrudes closed outlines at `thickness` (1–100, default 18) and reports `x-sr-cnc-extruded-contours`, `x-sr-cnc-skipped-open-contours`, `x-sr-cnc-triangles`, `x-sr-cnc-units: unknown`. Rate limit: 30 exports/min/IP (best-effort, in-memory). |
+| `GET /api/designs/:id/export?format=dxf\|svg\|stl&thickness=18` | **Real file** generated from stored geometry; `Content-Disposition: attachment`. **Requires a signed-in session — guests get 401** (the design page prompts for login). STL extrudes closed outlines at `thickness` (1–100, default 18) and reports `x-sr-cnc-extruded-contours`, `x-sr-cnc-skipped-open-contours`, `x-sr-cnc-triangles`, `x-sr-cnc-units: unknown`. Rate limit: 30 exports/min/IP (best-effort, in-memory). |
 | `GET /api/learn/ratios` | Public learned ratios: per-design W:H + per-category means (18 + 7) |
-| `POST /api/auth/register` | `{displayName, username, password, email?, phone?}` → `{token, user}`; `isAdmin` iff the email/username is on the Admin allowlist |
-| `POST /api/auth/login` | `{identifier, password}` → `{token, user}`; 5 failed attempts / 15 min / IP → 429 |
+| `POST /api/auth/register` | `{displayName, username, password, email?, phone?}` → `{token, user}`; `isAdmin` iff the email/username is on the Admin allowlist. **Registering an allowlisted (Admin) email/username is refused with 409** — the Admin account is pre-seeded passwordless by migration 0004, so nobody can squat it. |
+| `POST /api/auth/login` | `{identifier, password}` → `{token, user}`; 5 failed attempts / 15 min / IP → 429 (D1-backed) |
 | `GET /api/auth/me` | Current user from the Bearer token |
 | `POST /api/auth/logout` | Deletes only that session token |
-| `POST /api/auth/first-password` | `{identifier, pin, newPassword}` — sets the password of a passwordless account; unknown id 404, already-has-password 400, wrong PIN 401 |
-| `POST /api/admin/pin-setup` | Admin only. First time `{newPin}` sets the PIN; later `{oldPin, newPin}` changes it |
+| `POST /api/auth/first-password` | `{identifier, pin, newPassword}` — sets the password of a passwordless account; unknown id 404, already-has-password 400, wrong PIN 401. This is how the owner activates the pre-seeded Admin account (after setting the first PIN). |
+| `GET /api/auth/google` | Starts Google OAuth (redirect to Google's account chooser). **501 while no Google OAuth client is configured** (see `docs/GOOGLE_LOGIN_SETUP.md`). |
+| `GET /api/auth/google/callback` | Google OAuth callback: validates `state`, exchanges the code, find-or-creates the user by Gmail (Admin via the same allowlist), hands the session token to the browser in a 120-second cookie. |
+| `POST /api/admin/pin-setup` | Admin only — EXCEPT the **first-PIN bootstrap**: while no PIN exists, an unauthenticated `{identifier, newPin}` naming the pre-seeded passwordless Admin sets the first PIN. Once a PIN exists the bootstrap is closed forever (Admin session + `oldPin` required to change it). First time via a signed-in Admin: `{newPin}` sets the PIN; later `{oldPin, newPin}` changes it |
 | `POST /api/admin/pin-unlock` | Admin only. `{pin}` → `{unlockToken}` (30 min, `x-admin-unlock`) |
 | `GET /api/admin/settings` | Admin + unlock. `{adminEmail, adminUsername, adminGmails[]}` (never any hash) |
 | `POST /api/admin/settings` | Admin + unlock. Change primary Admin email/username, add/remove an Admin Gmail |
@@ -145,7 +151,7 @@ everyone else gets the same 404 as an unknown id (existence is never leaked).
 | `POST /api/admin/teach/:id/status` | Admin + unlock. `{status: 'tried' \| 'learned'}` — advances a material (learned files it into the approved skill library) |
 | `GET /api/admin/upload-requests` | Admin + unlock. Upload-permission requests |
 | `POST /api/admin/upload-requests/:id/decide` | Admin + unlock. `{status: 'approved' \| 'rejected'}` (pending only) |
-| `GET /api/admin/backup` | Admin + unlock. Full JSON backup — **never contains `password_hash` or `admin_pin_hash`**; `user_files` are metadata only, no BLOBs |
+| `GET /api/admin/backup` | Admin + unlock. Full JSON backup v2 — **never contains `password_hash` or `admin_pin_hash`**; uploaded file contents (BLOBs) are embedded in `files` (base64, max 5 MB/file, 25 MB total); files over the caps are listed in `excludedFiles` with metadata + reason |
 | `POST /api/admin/backup/restore` | Admin + unlock. Multipart backup JSON file; upserts rows, strips any secret keys if present |
 | `POST /api/uploads` | Signed-in user. Multipart `file` + `kind` (`design` \| `photo` \| `learning` \| `backup`) + `category?`. Admin: all kinds. Users: design files only (DXF/SVG/STL, max 25 MB); photos rejected 400 with a Bengali message; other kinds 403. Design files are parsed and stored as a new private design + `user_files` row; learning is attempted best-effort |
 | `GET /api/uploads/mine` | Own uploaded files (metadata only) |
@@ -161,13 +167,20 @@ ezdxf. SVG export is a standalone document from the same geometry. STL is an
 **extrusion of the 2D outline, not a carved relief** — the UI and the STL
 header say so.
 
-## i18n (Phase 5)
+## i18n (Phase 5 + landing)
 
-All 310 user-facing strings (BN + EN) live in one table, `public/js/i18n.js`
+All 330 user-facing strings (BN + EN) live in one table, `public/js/i18n.js`
 (`window.SR_I18N`, `window.SR_T()`, `window.SR_SET_LANG()`). Static labels use
 `data-i18n` / `data-i18n-ph` / `data-i18n-html` (link sentences) /
 `data-i18n-aria`; dynamic strings call `SR_T()`. No per-file STRINGS tables
-remain. Language is Bengali-first, stored in `localStorage` (`sr-cnc-lang`).
+remain. **Language is English-first** (default `en`, stored in
+`localStorage` (`sr-cnc-lang`)); the BN/EN toggle stays on every page after
+login, and a user's chosen language is remembered. The guest landing has no
+toggle before login, so its short description shows English first with the
+Bengali line second. `SR_SET_LANG()` also swaps `document.title` to the
+matching `page.title.*` string on every language change (the static
+`<title>` in each HTML file is the English one; the design page keeps its
+design-name title — `design.js` re-renders it on `sr-lang-changed`).
 
 Two rules that bit us (do not reintroduce):
 - **One toggle owner per page.** Each page either owns its language toggle
@@ -184,7 +197,7 @@ Two rules that bit us (do not reintroduce):
 
 ## Offline (Phase 5)
 
-- Service worker `public/sw.js` (`sr-cnc-expert-v5`) precaches the app shell:
+- Service worker `public/sw.js` (`sr-cnc-expert-v9`) precaches the app shell:
   all 9 pages, all JS/CSS, the manifest, and the current brand files
   (`logo-final.webp`, `banner-final.webp`, `banner-mobile-final.webp`,
   `founder-portrait.webp`, `favicon.png`, `icon-192.png`, `icon-512.png`).
@@ -200,13 +213,26 @@ Two rules that bit us (do not reintroduce):
 ## Security posture
 
 - No secrets anywhere in the repo; no default Admin password/PIN.
+- The Admin account is **pre-seeded passwordless** (migration 0004) and
+  registering its email/username returns 409, so the identity cannot be
+  squatted. The owner activates it by setting the first PIN (unauthenticated
+  bootstrap, first-come-wins by design — the URL stays unlisted until the
+  owner has set the PIN + password) and then the first password.
 - Passwords: PBKDF2-SHA256 via WebCrypto; PIN: PBKDF2 hash in `settings`.
+- Sessions expire after 30 days (sliding, `sessions.expires_at`).
 - Admin is recognised server-side (`is_admin` on the users row, checked on
   every Admin endpoint). Knowing the PIN alone never grants Admin: panel
   endpoints need a valid Admin session AND an unexpired unlock token.
+- Public-design downloads require a signed-in session (guests → 401).
+- Auth rate limits are D1-backed (`auth_attempts`: 5 failures / 15 min /
+  IP for login / first-password / PIN setup / PIN unlock; register 10
+  attempts / hour / IP), with the in-memory bucket kept as an additional
+  stricter fast path.
 - Upload validation (size limits, magic-byte sniffing, DXF/SVG/STL parsing)
   is enforced server-side.
-- Rate limits are best-effort and in-memory (see Architecture).
+- Rate limits are D1-backed (`auth_attempts`) for auth endpoints, with the
+  in-memory bucket as an additional stricter fast path; the export limit
+  (30/min/IP) is still in-memory and best-effort (see Architecture).
 
 ## What is NOT built (honest list)
 
@@ -226,62 +252,97 @@ Two rules that bit us (do not reintroduce):
   parsing/validation).
 - Units remain unknown for every seeded design; measurement reuse needs the
   unit confirmed per file.
+- **Google login**: implemented, but NOT VERIFIED live — no Google OAuth
+  client exists yet. Until the owner does the one-time free setup in
+  `docs/GOOGLE_LOGIN_SETUP.md`, the button shows a clear "not set up yet"
+  message and `GET /api/auth/google` answers 501.
+- **Legacy Muse-app sessions/tokens are NOT carried over.** The public
+  site has its own accounts: the Admin account is pre-seeded passwordless
+  (migration 0004) and the owner activates it with the first PIN + first
+  password; everyone else registers fresh. Old Muse-app PINs/passwords do
+  not work here — that is intended.
 
 ## <a id="next-deploy"></a>Next deploy (remote is still Phase 1)
 
 The remote D1 already has migration 0001 + the 18 designs; the live Pages
-deployment is the Phase 1 build. To ship Phases 1b–5 (no money, no billing):
+deployment is the Phase 1 build. To ship Phase 5 + landing + auth security
+(no money, no billing):
 
 ```bash
-# 1. Apply the two newer migrations to the REMOTE database:
-wrangler d1 migrations apply sr-cnc-expert --remote   # 0002_auth + 0003_uploads
+# 1. Apply the three newer migrations to the REMOTE database:
+wrangler d1 migrations apply sr-cnc-expert --remote   # 0002_auth + 0003_uploads + 0004_admin_seed
+#    (0004 MUST be applied remotely at deploy time — the code depends on
+#    the pre-seeded Admin, sessions.expires_at and auth_attempts.)
 # 2. Seed the learning data remotely (idempotent):
 wrangler d1 execute sr-cnc-expert --remote --file=seed/learning-seed.sql
 # 3. Deploy the site:
 wrangler pages deploy public
 # 4. Smoke-test the live URL: /api/health (phase 5), /api/designs = 18,
-#    one DXF download, BN/EN toggle, manifest.
+#    one DXF download (signed in), BN/EN toggle, manifest.
+# 5. Owner activation (IMMEDIATELY, before sharing the link): set the
+#    first Admin PIN (login page → first-time password setup needs the PIN;
+#    the PIN itself is set via the first-PIN bootstrap for the pre-seeded
+#    Admin), then set the first password for soriflimon6@gmail.com.
+#    There is NO registration step for the Admin — the account is
+#    pre-seeded; registering that email/username returns 409 by design.
+#    (Optional, separate: Google login setup, docs/GOOGLE_LOGIN_SETUP.md.)
 ```
 
 Do NOT delete/rotate the Cloudflare API token or the GitHub PAT until the
 push + deploy are done — they are still needed. After the deploy, the owner
-must register **fresh** on the public site (`soriflimon6@gmail.com` or
-`srlimonsharif` — seeded as Admin), set the Admin PIN first, then set the
-password. The old Muse-app PIN/password do NOT carry over.
+must set the Admin PIN first, then the password, on the public site
+(`soriflimon6@gmail.com` / `srlimonsharif` — pre-seeded as Admin). The old
+Muse-app PIN/password do NOT carry over.
 
-## Local verification (Phase 5, actually run 2026-12-02, Node v24.22.1, wrangler 4.170.0)
+## Local verification (final polish, actually run 2026-12-03, Node v24.22.1, wrangler 4.170.0)
 
-Commands: `npx tsc --noEmit`; `npm run db:migrate:local`;
+Commands: `npx tsc --noEmit`; fresh local D1 (`rm -rf .wrangler`,
+`npm run db:migrate:local` — migrations 0001–0004;
 `npx wrangler d1 execute sr-cnc-expert --local --file=seed/seed-chunked.sql`;
-`seed/learning-seed.sql` twice; `npx wrangler pages dev public --port 8791`;
-`bash scripts/verify-phase5.sh` (93 checks); `node scripts/dom-smoke-test.mjs`
-(37 checks); `bash scripts/cleanup-test-data.sh` afterwards (local D1 back to
-19 designs / 25 knowledge / 9 teaching / 0 users).
+`seed/learning-seed.sql`); `npx wrangler pages dev public --port 8791`;
+`bash scripts/verify-phase5.sh` (111 checks); `node scripts/dom-smoke-test.mjs`
+(149 checks); `bash scripts/cleanup-test-data.sh` afterwards (local D1 back to
+19 designs / 25 knowledge / 9 teaching / 1 user — the re-seeded Admin).
 
 | Check | Result |
 |---|---|
-| Typecheck `npx tsc --noEmit` | **PASS** (exit 0) |
-| Migrations 0001+0002+0003 local | **PASS** (already applied) |
-| Seed chunked (18 designs) + learning seed ×2 (idempotent) | **PASS** — 19 designs (18 public + LEARNSMALL1 private), 25 knowledge, 9 teaching, 1 learned |
+| Typecheck `npx tsc --noEmit` | **PASS** (exit 0, re-run after the final edits) |
+| Migrations 0001–0004 local | **PASS** — 0004 applied (pre-seeded Admin, `sessions.expires_at`, `auth_attempts`) |
+| Seed chunked (18 designs) + learning seed | **PASS** — 19 designs (18 public + LEARNSMALL1 private), 25 knowledge, 9 teaching, 1 user (seeded Admin, passwordless) |
 | Health | **PASS** — `{"status":"ok","phase":5,"db":"ok"}` |
+| Owner flow (new): register allowlisted Admin → 409; first-PIN bootstrap (no session) → ok; first-password → 200; Admin login → `isAdmin:true`; PIN bootstrap closed once a PIN exists → 401 | **PASS** |
+| Guest landing: dashboard hidden, nav row hidden, lang toggle hidden, English title + `<html lang="en">`; Google login without credentials → 501 | **PASS** |
 | Library 18 / categories 7 / detail khat889 (1522 polylines) | **PASS** |
-| DXF export → ezdxf re-open (476,650 B, AC1009, 1522 POLYLINEs, bounds match) | **PASS** |
-| SVG export (317,510 B, valid XML) / STL export (306 extruded, units unknown) | **PASS** |
+| DXF export → ezdxf re-open (476,650 B, AC1009, 1522 POLYLINEs, bounds match) | **PASS** — the script's ezdxf step SKIPPED (no venv in this session), so the re-open was confirmed manually afterwards with a fresh ezdxf install: khat889 1522 POLYLINEs, LEARNSMALL1 7 POLYLINEs, both AC1009 |
+| SVG export (317,427 B, valid XML) / STL export (306 extruded, units unknown) | **PASS** |
+| Guest export of a public design → 401 (policy: downloads need a signed-in session) | **PASS** |
 | Error paths (format=pdf 400, unknown id 404, bad id chars 400) | **PASS** |
-| Admin-private fix: guest detail/export LEARNSMALL1 → 404 (generic message, no leak); non-admin user → 404; Admin → 200 with geometry (7 polylines); Admin DXF export → 200, re-opens in ezdxf (AC1009, 7 POLYLINEs) | **PASS** |
-| Register Admin (allowlist → isAdmin) + normal user; login/me/logout; wrong password 401; guest admin-endpoint 401; non-admin 403 | **PASS** |
-| PIN setup (first time) + re-setup without old PIN 400; PIN unlock ok + wrong PIN 401; settings (needs unlock; without unlock 403) | **PASS** |
+| Admin-private fix: guest detail/export LEARNSMALL1 → 404 (generic message, no leak); non-admin user → 404; Admin → 200 with geometry (7 polylines); Admin DXF export → 200 | **PASS** |
+| Normal user register/login; login/me/logout; wrong password 401; guest admin-endpoint 401; non-admin 403; non-admin `me` not Admin | **PASS** |
+| PIN setup again without old PIN → 400; PIN unlock ok + wrong PIN 401; settings (needs unlock; without unlock 403) | **PASS** |
 | First-password: unknown id 404, already-has-password 400, wrong PIN 401, success 200 + new login works | **PASS** |
 | Ratios 18 + 7; teach create → tried → learned; publish toggle 18 ↔ 19; feed non-empty | **PASS** |
 | Admin DXF upload 201; user DXF upload 201; user JPG upload 400 with Bengali photo-rejection | **PASS** |
 | Projects create/list/delete | **PASS** |
 | Generate measurement + learned-style 201; photo mode 400 with honest message | **PASS** |
 | Upload request create + Admin approve | **PASS** |
-| Backup: no `password_hash`/`admin_pin_hash`; restore round-trip counts match the dump | **PASS** |
-| Export rate limit (burst: 429s observed, 200s ≤ 30) | **PASS** |
+| Backup v2: `version: 2`, `files` + `excludedFiles` arrays present, no `password_hash`/`admin_pin_hash`; restore round-trip counts match the dump | **PASS** — the script reported 110/111 because its version needle missed the space in the pretty-printed JSON (`"version": 2`); the needle was fixed to `'"version": 2'` and the saved backup confirms version 2, 2 files embedded, 0 excluded |
+| Export rate limit (burst: 25× 200, 6× 429 of 31) | **PASS** |
 | Login rate limit (burst: 429s observed after failures) | **PASS** |
-| DOM smoke (37 checks): home 5 buttons + no grid; library 18 cards, `?category=almari` → 2, search খাট → 8; detail loads; login loads; admin/teach guest denial (incl. gate link surviving an EN toggle); BN→EN toggle on home + library; library h1 is the real string, never the literal key `home.title` | **PASS** (37/37) |
-| Service-worker precache: all 30 listed URLs return 200; no `/js/app.js`, no stale brand paths | **PASS** |
+| DOM smoke (149 checks): everything from Phase 5, plus guest landing (English default, no nav/5-buttons), dynamic `<title>` BN↔EN on home + library, Admin + Teach entrance links (Admin only, absent for guests/non-admin), 5 home-button hrefs distinct with Categories → `/library#categories`, login back-link "← Back to home", new-design result linking to `/design.html?id=<new id>` + Projects, viewport meta on all 9 pages, 44px tap targets, no `display:none` below 640px except `.brand-sub`, `.kv dd` overflow-wrap, `.panel`/`.form-panel` h2 24px, no `innerWidth`/`matchMedia` width-gating, `.field` font-size 16px | **PASS** (149/149 on the re-run) |
+| Service-worker precache: all 30 listed URLs return 200; no `/js/app.js`, no stale brand paths; cache v9 | **PASS** |
+| Cleanup: wipe test data, re-seed the Admin, local D1 back to 19 designs / 25 knowledge / 9 teaching / 1 user (seeded Admin, passwordless, PIN unset) | **PASS** — verified by direct D1 read after the run |
+
+**Bugs found and fixed in this pass:** (1) the verify script's backup-version
+needle missed the pretty-printed JSON space (check bug, not a product bug —
+the backup really is v2); (2) dynamic `<title>` missed extensionless routes
+(`/library`, `/design`, …) — the title map now covers both forms (found by
+the new smoke check `LIBRARY title (bn)`); (3) the smoke test's own
+BN-toggle ordering (the title-back-to-English check ran before the popular
+checks — test bug, fixed by reordering); (4) the smoke test's new-design
+block could hit the login 429 window right after the verify script's login
+burst — `registerOrLogin` now falls back to a fresh throwaway user, and the
+re-run was done after the 15-minute window expired.
 
 **Bugs found and fixed in Phase 5:** (1) the Admin-private gap above;
 (2) `admin.js` had a pre-existing syntax error (missing `)` in the upload-requests
@@ -295,7 +356,7 @@ names + single toggle ownership); (5) the Admin gate link being wiped by
 **Not verified locally (stated plainly):** visual rendering in a real
 phone/desktop browser (jsdom checks DOM, not pixels); service-worker
 install/offline behaviour in a real browser; the remote Cloudflare D1 after
-the next deploy (migrations 0002+0003 and the learning seed are not applied
+the next deploy (migrations 0002–0004 and the learning seed are not applied
 remotely yet). These need a browser + the deploy above.
 
 ## Blockers before a public deploy (exact)

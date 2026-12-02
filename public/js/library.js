@@ -15,7 +15,7 @@
   const grid = document.getElementById('grid');
   const statusEl = document.getElementById('status');
   const countEl = document.getElementById('count');
-  const chipsEl = document.getElementById('chips');
+  const chipsEl = document.getElementById('categories');
   const searchEl = document.getElementById('search');
   const langBtn = document.getElementById('langToggle');
 

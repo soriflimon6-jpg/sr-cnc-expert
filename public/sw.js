@@ -2,12 +2,13 @@
 // App shell + static previews are cached for offline viewing (view-only).
 // API responses are network-first and never cached (designs come from D1).
 // Offline: NO download, NO upload, NO sharing — view only (owner rule).
-// Cache version bumped to v8 (2026-12-03): the pre-login landing redesign
-// (guest landing + gold Montserrat Bold name + English default + Google
-// login) changes index.html, app.css, i18n.js, auth.js and home.js, so
-// the old shell must not be served from cache. v7 had retired the
-// recomposed mobile banner; v8 does the same for this landing change.
-const CACHE = 'sr-cnc-expert-v8';
+// Cache version bumped to v9 (2026-12-03): the final-polish pass changes
+// the app shell — app.css (tap targets, headings, hash-wrap), index.html
+// (categories anchor, About buttons), login.html (back-link text),
+// library.html (chips id), i18n.js (dynamic <title>, new keys), auth.js
+// (Teach entrance), new-design.js (result links) and teach.html — so the
+// old shell must not be served from cache. v8 was the landing redesign.
+const CACHE = 'sr-cnc-expert-v9';
 const SHELL = [
   '/',
   '/index.html',

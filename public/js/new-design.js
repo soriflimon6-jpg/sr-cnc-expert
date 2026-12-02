@@ -36,11 +36,26 @@
     div.className = 'item';
     var w = d.bounds ? Math.round(d.bounds[2] - d.bounds[0]) : '?';
     var h = d.bounds ? Math.round(d.bounds[3] - d.bounds[1]) : '?';
-    div.innerHTML = '<h3></h3><p class="meta"></p>';
+    div.innerHTML = '<h3></h3><p class="meta"></p><div class="btn-row"></div>';
     div.querySelector('h3').textContent = d.id + ' — ' + w + ' × ' + h + ' (' + (d.units || 'unknown') + ')';
     div.querySelector('.meta').textContent = window.SR_T('newdesign.result.note', {
       polys: data.polylines || 0, closed: data.closedPolylines || 0,
     });
+    // Dead-end fix: link the new design's detail page (and Projects, where
+    // the owner's own uploads + generated designs are listed). The design
+    // starts private, so a non-Admin viewer sees the same 404 as an
+    // unknown id until the Admin publishes it — the link still works for
+    // the Admin and after publishing.
+    var viewLink = document.createElement('a');
+    viewLink.className = 'btn small';
+    viewLink.href = '/design.html?id=' + encodeURIComponent(d.id);
+    viewLink.textContent = window.SR_T('newdesign.result.view');
+    div.querySelector('.btn-row').appendChild(viewLink);
+    var projLink = document.createElement('a');
+    projLink.className = 'btn ghost small';
+    projLink.href = '/projects.html';
+    projLink.textContent = window.SR_T('newdesign.result.projects');
+    div.querySelector('.btn-row').appendChild(projLink);
     resultList.prepend(div);
   }
 

@@ -12,6 +12,19 @@ window.SR_I18N = {
     'nav.about': 'সম্পর্কে',
     'nav.home': 'হোম',
     'nav.admin': '👑 অ্যাডমিন',
+    'nav.teach': 'সফটওয়্যারকে শেখানো',
+    // Page <title> strings — the static <title> in each HTML file is the
+    // English one; SR_SET_LANG() swaps document.title to the matching
+    // string below on every language change (falling back to English).
+    'page.title.home': 'হোম',
+    'page.title.library': 'ডিজাইন লাইব্রেরি',
+    'page.title.design': 'ডিজাইন',
+    'page.title.auth': 'সাইন ইন',
+    'page.title.admin': 'অ্যাডমিন প্যানেল',
+    'page.title.teach': 'সফটওয়্যারকে শেখানো',
+    'page.title.upload': 'আপলোড',
+    'page.title.projects': 'আমার প্রজেক্ট',
+    'page.title.newdesign': 'নতুন ডিজাইন বানান',
     'lang.toggle': 'English',
     'hero.caption': 'AI-Powered Furniture Design & CNC Engineering — Founded by SR Limon Sharif',
     'home.title': 'ডিজাইন লাইব্রেরি',
@@ -152,7 +165,7 @@ window.SR_I18N = {
     'auth.firstpw.setting': 'পাসওয়ার্ড সেট হচ্ছে…',
     'auth.firstpw.done': 'পাসওয়ার্ড সেট হয়েছে — এখন সাইন ইন করুন।',
     'auth.signup.done': 'অ্যাকাউন্ট খোলা হয়েছে — এখন সাইন ইন করুন।',
-    'auth.back.library': '← লাইব্রেরিতে ফিরুন',
+    'auth.back.home': '← হোমে ফিরুন',
     'auth.error.network': 'ইন্টারনেট সংযোগে সমস্যা — আবার চেষ্টা করুন।',
     'admin.title': '👑 অ্যাডমিন প্যানেল',
     'admin.sub': 'শুধুমাত্র অ্যাডমিনের জন্য — প্রকাশ, শেখা, ব্যবহারকারী, ব্যাকআপ।',
@@ -199,7 +212,7 @@ window.SR_I18N = {
     'admin.activity.title': 'সাম্প্রতিক কাজ (অ্যাক্টিভিটি)',
     'admin.requests.title': 'আপলোডের অনুমতির অনুরোধ',
     'admin.backup.title': 'ব্যাকআপ',
-    'admin.backup.note': 'ব্যাকআপে পাসওয়ার্ড বা পিনের হ্যাশ থাকে না; ফাইলের তথ্য (BLOB) থাকে না — শুধু মেটাডেটা।',
+    'admin.backup.note': 'ব্যাকআপে পাসওয়ার্ড বা পিনের হ্যাশ থাকে না; আপলোড করা ফাইলের তথ্য (BLOB) থাকে — প্রতি ফাইল সর্বোচ্চ ৫ MB, মোট ২৫ MB; এর বেশি ফাইল শুধু মেটাডেটা হিসেবে থাকে।',
     'admin.backup.export': 'ব্যাকআপ ডাউনলোড (JSON)',
     'admin.backup.downloaded': 'ব্যাকআপ ডাউনলোড হয়েছে।',
     'admin.backup.restoring': 'পুনরুদ্ধার হচ্ছে…',
@@ -328,6 +341,8 @@ window.SR_I18N = {
     'newdesign.photo.note': 'ছবি থেকে ডিজাইন এখনো আসেনি — সফটওয়্যার এখনো ছবি দেখে ডিজাইন বানাতে পারে না। মাপ দিয়ে বা শেখা ধাঁচে বানান।',
     'newdesign.photo.btn': 'ছবি থেকে ডিজাইন (এখনো আসেনি)',
     'newdesign.result.title': 'বানানো ডিজাইন',
+    'newdesign.result.view': 'ডিজাইনটি দেখুন',
+    'newdesign.result.projects': 'আমার প্রজেক্ট',
     'newdesign.created': 'ডিজাইন বানানো হয়েছে — প্রাইভেট হিসেবে সংরক্ষিত।',
     'newdesign.result.note': '{polys} polylines, {closed} closed • প্রাইভেট — অ্যাডমিন প্রকাশ করলে লাইব্রেরিতে দেখা যাবে, তখন DXF/SVG/STL ডাউনলোড করা যাবে।',
   },
@@ -336,6 +351,19 @@ window.SR_I18N = {
     'nav.about': 'About',
     'nav.home': 'Home',
     'nav.admin': '👑 Admin',
+    'nav.teach': 'Teach the Software',
+    // Page <title> strings — the static <title> in each HTML file is the
+    // English one; SR_SET_LANG() swaps document.title to the matching
+    // string below on every language change (falling back to English).
+    'page.title.home': 'Home',
+    'page.title.library': 'Design Library',
+    'page.title.design': 'Design',
+    'page.title.auth': 'Sign In',
+    'page.title.admin': 'Admin Panel',
+    'page.title.teach': 'Teach the Software',
+    'page.title.upload': 'Upload',
+    'page.title.projects': 'My Projects',
+    'page.title.newdesign': 'Build a New Design',
     'lang.toggle': 'বাংলা',
     'hero.caption': 'AI-Powered Furniture Design & CNC Engineering — Founded by SR Limon Sharif',
     'home.title': 'Design Library',
@@ -476,7 +504,7 @@ window.SR_I18N = {
     'auth.firstpw.setting': 'Setting password…',
     'auth.firstpw.done': 'Password set — now please sign in.',
     'auth.signup.done': 'Account created — now please sign in.',
-    'auth.back.library': '← Back to library',
+    'auth.back.home': '← Back to home',
     'auth.error.network': 'Connection problem — please try again.',
     'admin.title': '👑 Admin Panel',
     'admin.sub': 'For the Admin only — publishing, learning, users, backup.',
@@ -523,7 +551,7 @@ window.SR_I18N = {
     'admin.activity.title': 'Recent Activity',
     'admin.requests.title': 'Upload Permission Requests',
     'admin.backup.title': 'Backup',
-    'admin.backup.note': 'The backup contains no password or PIN hashes; no file data (BLOB) — metadata only.',
+    'admin.backup.note': 'The backup contains no password or PIN hashes; uploaded file data (BLOB) is included — max 5 MB per file, 25 MB total; larger files are listed as metadata only.',
     'admin.backup.export': 'Download backup (JSON)',
     'admin.backup.downloaded': 'Backup downloaded.',
     'admin.backup.restoring': 'Restoring…',
@@ -652,6 +680,8 @@ window.SR_I18N = {
     'newdesign.photo.note': 'Photo-to-design is not here yet — the software cannot build a design from a photo yet. Build from measurements or a learned style.',
     'newdesign.photo.btn': 'Design from Photo (not yet available)',
     'newdesign.result.title': 'Built Designs',
+    'newdesign.result.view': 'View design',
+    'newdesign.result.projects': 'My Projects',
     'newdesign.created': 'Design built — saved as private.',
     'newdesign.result.note': '{polys} polylines, {closed} closed • Private — it will appear in the library once the Admin publishes it, then DXF/SVG/STL downloads will work.',
   },
@@ -675,6 +705,25 @@ window.SR_SET_LANG = function (lang) {
   window.SR_LANG = ['bn', 'en'].includes(lang) ? lang : 'en';
   localStorage.setItem('sr-cnc-lang', window.SR_LANG);
   document.documentElement.lang = window.SR_LANG === 'bn' ? 'bn' : 'en';
+  // Dynamic <title>: the static <title> in each HTML file is the English
+  // one. On every language change, swap it to the matching i18n string so
+  // a Bengali user sees a Bengali tab title too. Unknown paths keep the
+  // English title the page shipped with (stored on first run).
+  if (typeof window.SR_TITLE_EN === 'undefined') window.SR_TITLE_EN = document.title;
+  var PAGE_TITLES = {
+    '/': 'page.title.home', '/index.html': 'page.title.home',
+    '/library': 'page.title.library', '/library.html': 'page.title.library',
+    '/design': 'page.title.design', '/design.html': 'page.title.design',
+    '/login': 'page.title.auth', '/login.html': 'page.title.auth',
+    '/admin': 'page.title.admin', '/admin.html': 'page.title.admin',
+    '/teach': 'page.title.teach', '/teach.html': 'page.title.teach',
+    '/upload': 'page.title.upload', '/upload.html': 'page.title.upload',
+    '/projects': 'page.title.projects', '/projects.html': 'page.title.projects',
+    '/new-design': 'page.title.newdesign', '/new-design.html': 'page.title.newdesign',
+  };
+  var titleKey = PAGE_TITLES[window.location.pathname];
+  if (titleKey) document.title = 'SR CNC EXPERT — ' + window.SR_T(titleKey);
+  else document.title = window.SR_TITLE_EN;
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     el.textContent = window.SR_T(el.getAttribute('data-i18n'));
   });

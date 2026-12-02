@@ -249,6 +249,15 @@ async function injectHeaderAuth() {
       adminLink.setAttribute('data-i18n', 'nav.admin');
       adminLink.textContent = T('nav.admin');
       wrap.appendChild(adminLink);
+      // Teach entrance (Admins only, next to the Admin entrance): the
+      // Admin panel links to /teach.html, but there was no Teach link
+      // reachable from the header, so an Admin had to type the URL.
+      var teachLink = document.createElement('a');
+      teachLink.className = 'nav-link sr-teach-link';
+      teachLink.href = '/teach.html';
+      teachLink.setAttribute('data-i18n', 'nav.teach');
+      teachLink.textContent = T('nav.teach');
+      wrap.appendChild(teachLink);
     }
     var out = document.createElement('button');
     out.type = 'button';
