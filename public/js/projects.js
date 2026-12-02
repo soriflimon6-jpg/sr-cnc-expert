@@ -1,9 +1,12 @@
-// SR CNC EXPERT — My Projects page (Phase 4).
+// SR CNC EXPERT — My Projects page (Phase 4; Phase 5: strings in /js/i18n.js).
 // Lists the signed-in user's projects (with design names + dimensions) and
 // their own uploaded files (with downloads). Create + delete via
 // /api/projects. Guests see only the sign-in note.
 (function () {
   'use strict';
+
+  // This page owns the language toggle (see /js/auth.js).
+  window.SR_LANG_TOGGLE_OWNED = true;
 
   var guestNote = document.getElementById('guestNote');
   var createSection = document.getElementById('createSection');
@@ -52,11 +55,16 @@
         var b = f.metadata.bounds;
         meta += ' • ' + Math.round(b[2] - b[0]) + ' × ' + Math.round(b[3] - b[1]);
       }
-      div.innerHTML = '<h3></h3><p class="meta"></p><div class="btn-row"><button class="btn small" type="button">ডাউনলোড</button></div>';
+      div.innerHTML = '<h3></h3><p class="meta"></p><div class="btn-row"><button class="btn small" type="button"></button></div>';
+      div.querySelector('button').textContent = window.SR_T('projects.download');
       div.querySelector('h3').textContent = f.designNameBn || f.designNameEn || f.filename;
       div.querySelector('.meta').textContent = meta;
       div.querySelector('button').addEventListener('click', function () {
-        downloadFile(f).catch(function () { /* download failed — ignored */ });
+        downloadFile(f).catch(function () {
+          if (navigator.onLine === false) {
+            showMsg(document.getElementById('createMsg'), window.SR_T('common.offline.download'), false);
+          }
+        });
       });
       fileList.appendChild(div);
     });
@@ -78,17 +86,18 @@
         if (parts.length) meta += parts.join(' × ') + ' ' + (d.unit || 'unknown');
       }
       meta += (meta ? ' • ' : '') + (p.status || 'draft');
-      div.innerHTML = '<h3></h3><p class="meta"></p><div class="btn-row"><button class="btn small danger" type="button">মুছুন</button></div>';
+      div.innerHTML = '<h3></h3><p class="meta"></p><div class="btn-row"><button class="btn small danger" type="button"></button></div>';
+      div.querySelector('button').textContent = window.SR_T('projects.delete');
       div.querySelector('h3').textContent = p.name;
       div.querySelector('.meta').textContent = meta;
       div.querySelector('button').addEventListener('click', async function () {
-        if (!window.confirm('প্রজেক্টটি মুছে ফেলবেন?')) return;
+        if (!window.confirm(window.SR_T('projects.delete.confirm'))) return;
         try {
           var res = await fetch('/api/projects/' + encodeURIComponent(p.id), { method: 'DELETE', headers: authHeaders() });
           if (!res.ok) throw new Error('HTTP ' + res.status);
           await load();
         } catch (e) {
-          showMsg(document.getElementById('createMsg'), 'মোছা যায়নি — আবার চেষ্টা করুন।', false);
+          showMsg(document.getElementById('createMsg'), window.SR_T('projects.delete.error'), false);
         }
       });
       projectList.appendChild(div);
@@ -103,7 +112,7 @@
     renderFiles(data.files || []);
     // Design picker: public designs + own uploaded designs.
     var seen = {};
-    designSel.innerHTML = '<option value="">— কোনো ডিজাইন নয় —</option>';
+    designSel.innerHTML = '<option value="">' + window.SR_T('projects.no.design') + '</option>';
     var addOpt = function (id, label) {
       if (!id || seen[id]) return;
       seen[id] = true;
@@ -120,7 +129,7 @@
       });
     } catch (e) { /* offline */ }
     (data.files || []).forEach(function (f) {
-      if (f.designId) addOpt(f.designId, (f.designNameBn || f.designNameEn || f.filename) + ' — আপলোড');
+      if (f.designId) addOpt(f.designId, (f.designNameBn || f.designNameEn || f.filename) + window.SR_T('projects.uploaded.suffix'));
     });
   }
 
@@ -129,7 +138,7 @@
     var msgEl = document.getElementById('createMsg');
     var name = document.getElementById('pName').value.trim();
     if (!name) {
-      showMsg(msgEl, 'প্রজেক্টের নাম দিতে হবে।', false);
+      showMsg(msgEl, window.SR_T('projects.name.required'), false);
       return;
     }
     var dims = {};
@@ -150,7 +159,7 @@
       var data = null;
       try { data = await res.json(); } catch (e) { /* ignore */ }
       if (!res.ok) throw new Error((data && (data.error_bn || data.error)) || ('HTTP ' + res.status));
-      showMsg(msgEl, 'প্রজেক্ট বানানো হয়েছে।', true);
+      showMsg(msgEl, window.SR_T('projects.created'), true);
       document.getElementById('createForm').reset();
       await load();
     } catch (e) {
@@ -161,6 +170,9 @@
   langBtn.addEventListener('click', function () {
     window.SR_SET_LANG(window.SR_LANG === 'bn' ? 'en' : 'bn');
     langBtn.textContent = window.SR_T('lang.toggle');
+  });
+  document.addEventListener('sr-lang-changed', function () {
+    if (!createSection.hidden) load().catch(function () { /* offline */ });
   });
   document.documentElement.lang = window.SR_LANG === 'bn' ? 'bn' : 'en';
   window.SR_SET_LANG(window.SR_LANG);
@@ -182,7 +194,7 @@
     try {
       await load();
     } catch (e) {
-      showMsg(document.getElementById('createMsg'), 'প্রজেক্ট লোড করা যায়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন।', false);
+      showMsg(document.getElementById('createMsg'), window.SR_T('projects.load.error'), false);
     }
   })();
 })();

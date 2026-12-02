@@ -24,7 +24,7 @@
     <button class="lang-toggle" id="langToggle" type="button">English</button>
   </header>
 
-  <div class="offline-banner" id="offlineBanner">অফলাইনে আছেন — শুধু দেখা যাবে, ডাউনলোড/আপলোড বন্ধ</div>
+  <div class="offline-banner" id="offlineBanner" data-i18n="pwa.offline.banner">অফলাইনে আছেন — শুধু দেখা যাবে, ডাউনলোড/আপলোড বন্ধ</div>
 
   <section class="hero">
     <picture>
@@ -42,62 +42,62 @@
       <span data-i18n="units.note">এই ডিজাইনের আসল ফাইলে মাপের একক লেখা নেই (unitless)। তাই মাপের সংখ্যা দেওয়া হলেও সেটি মিমি নাকি ইঞ্চি — তা নিশ্চিত নয়। মেশিনে চালানোর আগে মালিকের কাছে একক জেনে নিন।</span>
     </div>
 
-    <nav class="home-actions" aria-label="প্রধান কাজ">
+    <nav class="home-actions" aria-label="প্রধান কাজ" data-i18n-aria="a11y.main.actions">
       <a class="big-btn" href="/library">
-        <span class="t">সব ডিজাইন</span>
-        <span class="s" id="allDesignsSub">মালিকের আসল CNC ডিজাইন</span>
+        <span class="t" data-i18n="home.buttons.all">সব ডিজাইন</span>
+        <span class="s" id="allDesignsSub" data-i18n="home.buttons.all.sub">মালিকের আসল CNC ডিজাইন</span>
       </a>
       <a class="big-btn gold" href="/upload.html">
-        <span class="t">আপলোড</span>
-        <span class="s">ডিজাইন ফাইল আপলোড করুন</span>
+        <span class="t" data-i18n="home.buttons.upload">আপলোড</span>
+        <span class="s" data-i18n="home.buttons.upload.sub">ডিজাইন ফাইল আপলোড করুন</span>
       </a>
       <a class="big-btn" href="/library">
-        <span class="t">ক্যাটাগরি</span>
-        <span class="s" id="categoriesSub">ক্যাটাগরি অনুযায়ী ডিজাইন দেখুন</span>
+        <span class="t" data-i18n="home.buttons.categories">ক্যাটাগরি</span>
+        <span class="s" id="categoriesSub" data-i18n="home.buttons.categories.sub">ক্যাটাগরি অনুযায়ী ডিজাইন দেখুন</span>
       </a>
       <a class="big-btn" href="/projects.html">
-        <span class="t">আমার প্রজেক্ট</span>
-        <span class="s">আপনার প্রজেক্ট ও আপলোড করা ফাইল</span>
+        <span class="t" data-i18n="home.buttons.projects">আমার প্রজেক্ট</span>
+        <span class="s" data-i18n="home.buttons.projects.sub">আপনার প্রজেক্ট ও আপলোড করা ফাইল</span>
       </a>
       <a class="big-btn gold" href="/new-design.html">
-        <span class="t">নতুন ডিজাইন বানান</span>
-        <span class="s">মাপ দিয়ে বা শেখা ধাঁচে</span>
+        <span class="t" data-i18n="home.buttons.new">নতুন ডিজাইন বানান</span>
+        <span class="s" data-i18n="home.buttons.new.sub">মাপ দিয়ে বা শেখা ধাঁচে</span>
       </a>
     </nav>
 
     <section class="form-panel" id="uploadReqSection">
-      <h2>আপলোডের অনুমতির অনুরোধ</h2>
-      <p class="muted">আপলোড শুধুমাত্র অ্যাডমিন করেন। আপনি যদি আপলোডের অনুমতি চান, কারণ লিখে অনুরোধ পাঠান — অ্যাডমিন দেখে সিদ্ধান্ত নেবেন।</p>
-      <p id="uploadReqGuest" hidden>অনুরোধ পাঠাতে <a href="/login.html">সাইন ইন করুন</a>।</p>
+      <h2 data-i18n="home.req.title">আপলোডের অনুমতির অনুরোধ</h2>
+      <p class="muted" data-i18n="home.req.note">আপলোড শুধুমাত্র অ্যাডমিন করেন। আপনি যদি আপলোডের অনুমতি চান, কারণ লিখে অনুরোধ পাঠান — অ্যাডমিন দেখে সিদ্ধান্ত নেবেন।</p>
+      <p id="uploadReqGuest" hidden data-i18n-html="home.req.guest">অনুরোধ পাঠাতে <a href="/login.html">সাইন ইন করুন</a>।</p>
       <form id="uploadReqForm" hidden>
-        <label class="field" for="uploadReqReason">কারণ</label>
-        <textarea class="field" id="uploadReqReason" maxlength="1000" placeholder="কেন আপলোডের অনুমতি চান?"></textarea>
-        <div class="btn-row"><button class="btn" type="submit">অনুরোধ পাঠান</button></div>
+        <label class="field" for="uploadReqReason" data-i18n="home.req.reason">কারণ</label>
+        <textarea class="field" id="uploadReqReason" maxlength="1000" data-i18n-ph="home.req.reason.ph" placeholder="কেন আপলোডের অনুমতি চান?"></textarea>
+        <div class="btn-row"><button class="btn" type="submit" data-i18n="home.req.submit">অনুরোধ পাঠান</button></div>
         <p class="msg" id="uploadReqMsg"></p>
       </form>
     </section>
 
     <section id="about">
       <h2 class="section-title" data-i18n="about.title">SR CNC EXPERT সম্পর্কে</h2>
-      <p>SR CNC EXPERT — AI-Powered Furniture Design &amp; CNC Engineering। প্রতিষ্ঠাতা: SR Limon Sharif। এখানে মালিকের আসল CNC ডিজাইন দেখা ও ডাউনলোড করা যায়, নিজের প্রজেক্ট রাখা যায়, আর মাপ দিয়ে নতুন ডিজাইন বানানো যায়।</p>
+      <p data-i18n="about.body">SR CNC EXPERT — AI-Powered Furniture Design &amp; CNC Engineering। প্রতিষ্ঠাতা: SR Limon Sharif। এখানে মালিকের আসল CNC ডিজাইন দেখা ও ডাউনলোড করা যায়, নিজের প্রজেক্ট রাখা যায়, আর মাপ দিয়ে নতুন ডিজাইন বানানো যায়।</p>
       <figure class="founder">
         <img src="/assets/brand/founder-portrait.webp" alt="SR Limon Sharif — Founder of SR CNC EXPERT" width="576" height="768" loading="lazy">
         <figcaption>
           <strong>Founded by SR Limon Sharif</strong>
-          <span>প্রতিষ্ঠাতা: এস আর লিমন শরীফ</span>
+          <span data-i18n="about.founder.name">প্রতিষ্ঠাতা: এস আর লিমন শরীফ</span>
           <span>Founder &amp; CEO — SR CNC EXPERT</span>
         </figcaption>
       </figure>
-      <p class="muted">যোগাযোগ: Gmail — soriflimon6@gmail.com · ফোন — 01707067061</p>
+      <p class="muted" data-i18n="about.contact">যোগাযোগ: Gmail — soriflimon6@gmail.com · ফোন — 01707067061</p>
     </section>
 
-    <section class="contact-card" aria-label="যোগাযোগ">
-      <h2>যোগাযোগ করুন</h2>
-      <p>Gmail: soriflimon6@gmail.com<br>ফোন: 01707067061</p>
+    <section class="contact-card" aria-label="যোগাযোগ" data-i18n-aria="a11y.contact">
+      <h2 data-i18n="contact.title">যোগাযোগ করুন</h2>
+      <p data-i18n-html="contact.lines">Gmail: soriflimon6@gmail.com<br>ফোন: 01707067061</p>
       <div class="btn-row">
-        <a class="btn" href="https://wa.me/8801707067061" target="_blank" rel="noopener">WhatsApp-এ মেসেজ করুন</a>
-        <a class="btn ghost" href="tel:+8801707067061">সরাসরি কল করুন</a>
-        <a class="btn ghost" href="mailto:soriflimon6@gmail.com">ইমেইল করুন</a>
+        <a class="btn" href="https://wa.me/8801707067061" target="_blank" rel="noopener" data-i18n="contact.whatsapp">WhatsApp-এ মেসেজ করুন</a>
+        <a class="btn ghost" href="tel:+8801707067061" data-i18n="contact.call">সরাসরি কল করুন</a>
+        <a class="btn ghost" href="mailto:soriflimon6@gmail.com" data-i18n="contact.email">ইমেইল করুন</a>
       </div>
     </section>
   </main>
@@ -109,7 +109,7 @@
         <span data-i18n="footer.note">সব ডিজাইন মালিকের নিজস্ব। একক অজানা ফাইলের মাপ যাচাই না করে CNC মেশিনে চালাবেন না।</span>
       </div>
       <div>
-        <span>Phase 4 — ড্যাশবোর্ড, আপলোড ও অ্যাডমিন প্যানেল</span><br>
+        <span data-i18n="footer.phase">Phase 5 — সম্পূর্ণ সংস্করণ</span><br>
         <span class="small">PRECISION • CREATIVITY • INNOVATION</span>
       </div>
     </div>
@@ -117,7 +117,6 @@
 
   <script src="/js/i18n.js"></script>
   <script src="/js/auth.js"></script>
-  <script src="/js/auth-i18n-fix.js"></script>
   <script src="/js/home.js"></script>
 </body>
 </html>

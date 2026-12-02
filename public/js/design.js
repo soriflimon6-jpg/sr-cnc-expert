@@ -3,6 +3,8 @@
 // illustrative effect, always labelled as such. Never a fake CAD model.
 (function () {
   'use strict';
+  // This page owns the language toggle (see /js/auth.js).
+  window.SR_LANG_TOGGLE_OWNED = true;
   const params = new URLSearchParams(location.search);
   const id = params.get('id') || '';
   const statusEl = document.getElementById('status');
@@ -51,6 +53,7 @@
     document.title = `SR CNC EXPERT — ${window.SR_LANG === 'bn' ? design.name_bn : design.name_en}`;
     document.getElementById('dName').textContent = window.SR_LANG === 'bn' ? design.name_bn : design.name_en;
     document.getElementById('dCategory').textContent = window.SR_LANG === 'bn' ? design.category_bn : design.category_en;
+    document.getElementById('dCat').textContent = window.SR_LANG === 'bn' ? design.category_bn : design.category_en;
     const b = design.bounds;
     document.getElementById('dBounds').textContent = `${fmtNum(b[2] - b[0])} × ${fmtNum(b[3] - b[1])} (${window.SR_T('units.unknown')})`;
     document.getElementById('dEntities').textContent = Object.entries(design.entity_counts)
@@ -80,6 +83,29 @@
         b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
       renderView();
     });
+  });
+
+  // Offline rule (owner): downloads are blocked while offline, with a
+  // Bengali message. Plain <a download> links would otherwise fail with
+  // a bare browser error page.
+  const dlMsg = document.getElementById('dlMsg');
+  ['dlDxf', 'dlSvg', 'dlStl'].forEach((dlId) => {
+    document.getElementById(dlId).addEventListener('click', (ev) => {
+      if (navigator.onLine === false) {
+        ev.preventDefault();
+        dlMsg.textContent = window.SR_T('common.offline.download');
+        dlMsg.className = 'msg err';
+      } else {
+        dlMsg.textContent = '';
+        dlMsg.className = 'msg';
+      }
+    });
+  });
+  window.addEventListener('offline', () => {
+    if (dlMsg) { dlMsg.textContent = window.SR_T('common.offline.download'); dlMsg.className = 'msg err'; }
+  });
+  window.addEventListener('online', () => {
+    if (dlMsg) { dlMsg.textContent = ''; dlMsg.className = 'msg'; }
   });
 
   langBtn.addEventListener('click', () => {

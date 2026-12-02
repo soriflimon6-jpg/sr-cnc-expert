@@ -1,23 +1,34 @@
 import type { Env } from '../../../src/lib/env';
 import { json, error } from '../../../src/lib/env';
 import { parseGeometry, countClosed } from '../../../src/lib/geometry';
+import { getSession } from '../../../src/lib/auth';
 
-// GET /api/designs/:id — one public design, including its real stored geometry.
+// GET /api/designs/:id — one design, including its real stored geometry.
+// Public designs: anyone. Private designs: signed-in Admin ONLY — guests
+// and non-admin users get the same 404 as an unknown id (existence is
+// never leaked). Ids may contain uppercase (e.g. LEARNSMALL1).
 export async function onRequestGet(context: EventContext<Env, any, any>): Promise<Response> {
   const id = String(context.params.id ?? '');
-  if (!/^[a-z0-9_]+$/.test(id)) {
+  if (!/^[a-zA-Z0-9_]+$/.test(id)) {
     return error('Invalid design id.', 'ভুল ডিজাইন আইডি।', 400);
   }
   const row = await context.env.DB.prepare(
     `SELECT id, slug, name_bn, name_en, category, category_bn, category_en,
             source_file, source_sha256, units, bounds_json, entity_counts_json,
             geometry_json, visibility, created_at
-     FROM designs WHERE id = ? AND visibility = 'public'`,
+     FROM designs WHERE id = ?`,
   )
     .bind(id)
     .first();
   if (!row) {
     return error('Design not found.', 'ডিজাইনটি পাওয়া যায়নি।', 404);
+  }
+  if (row.visibility !== 'public') {
+    const user = await getSession(context.env, context.request);
+    if (!user || !user.isAdmin) {
+      // Same 404 as unknown id — do not leak that a private design exists.
+      return error('Design not found.', 'ডিজাইনটি পাওয়া যায়নি।', 404);
+    }
   }
   let geometry;
   try {

@@ -30,7 +30,7 @@ export async function onRequestGet(context: EventContext<Env, any, any>): Promis
   }
 
   const id = String(context.params.id ?? '');
-  if (!/^[a-z0-9_]+$/.test(id)) {
+  if (!/^[a-zA-Z0-9_]+$/.test(id)) {
     return error('Invalid design id.', 'ভুল ডিজাইন আইডি।', 400);
   }
   const url = new URL(context.request.url);
@@ -42,12 +42,21 @@ export async function onRequestGet(context: EventContext<Env, any, any>): Promis
   const thickness = Number.isFinite(thicknessRaw) ? Math.min(100, Math.max(1, thicknessRaw)) : 18;
 
   const row = await context.env.DB.prepare(
-    `SELECT slug, geometry_json FROM designs WHERE id = ? AND visibility = 'public'`,
+    `SELECT slug, geometry_json, visibility FROM designs WHERE id = ?`,
   )
     .bind(id)
     .first();
   if (!row) {
     return error('Design not found.', 'ডিজাইনটি পাওয়া যায়নি।', 404);
+  }
+  let sessionUser: Awaited<ReturnType<typeof getSession>> = null;
+  if (row.visibility !== 'public') {
+    // Private design: signed-in Admin only; everyone else gets the same
+    // 404 as an unknown id (never leak that it exists).
+    sessionUser = await getSession(context.env, context.request);
+    if (!sessionUser || !sessionUser.isAdmin) {
+      return error('Design not found.', 'ডিজাইনটি পাওয়া যায়নি।', 404);
+    }
   }
   let geometry;
   try {
@@ -80,7 +89,9 @@ export async function onRequestGet(context: EventContext<Env, any, any>): Promis
     return error('Export produced an empty file.', 'এক্সপোর্ট খালি ফাইল তৈরি করেছে।', 500);
   }
   // Log signed-in downloads only; guests may still download (public library).
-  const sessionUser = await getSession(context.env, context.request);
+  // sessionUser was already resolved above when the design is private;
+  // resolve it here for public designs too.
+  if (!sessionUser) sessionUser = await getSession(context.env, context.request);
   if (sessionUser) {
     await logActivity(context.env, sessionUser.id, 'design.download', { designId: id, format });
   }

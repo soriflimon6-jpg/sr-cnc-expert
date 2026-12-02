@@ -4,106 +4,29 @@
 // Admin panel calls ALSO need a PIN unlock token (x-admin-unlock header):
 // if the server says an unlock is required, a 6-digit PIN box appears;
 // the token is kept in sessionStorage ('sr-cnc-unlock') for this tab only.
-// All UI strings live in STRINGS below (BN + EN); /js/i18n.js is NOT
-// touched — a later phase consolidates i18n.
+// All UI strings live in /js/i18n.js (window.SR_I18N, Phase 5
+// consolidation) — this file has no string table of its own. Static
+// labels use data-i18n / data-i18n-ph in teach.html and are rendered by
+// SR_SET_LANG; T() below is only for dynamic strings.
 
 'use strict';
 
-/* All teach strings — Bengali first. */
-var STRINGS = {
-  bn: {
-    'lang.toggle': 'English',
-    'nav.home': 'হোম',
-    'nav.library': 'ডিজাইন লাইব্রেরি',
-    'teach.title': 'সফটওয়্যারকে শেখানো',
-    'teach.sub': 'অ্যাডমিন (লিমন) ভিডিও বা গাইডের লিংক পাঠিয়ে সফটওয়্যারকে নতুন দক্ষতা শেখাবেন।',
-    'teach.honest': 'স্বয়ংক্রিয় ভিডিও বিশ্লেষণ এখনো আসেনি — আপনি যে দক্ষতার বিবরণ লিখবেন, সেটাই শেখার ভিত্তি।',
-    'teach.admin.only': 'শুধুমাত্র অ্যাডমিন এই পাতাটি ব্যবহার করতে পারবেন। অ্যাডমিন অ্যাকাউন্ট দিয়ে সাইন ইন করুন।',
-    'teach.signin.link': 'সাইন ইন করুন',
-    'teach.unlock.title': 'অ্যাডমিন পিন দিয়ে আনলক করুন',
-    'teach.unlock.note': 'শেখানোর কাজ করতে অ্যাডমিন পিন লাগবে (৩০ মিনিটের জন্য আনলক থাকবে)।',
-    'teach.unlock.pin': 'অ্যাডমিন পিন (৬ সংখ্যা)',
-    'teach.unlock.btn': 'আনলক করুন',
-    'teach.unlocking': 'আনলক হচ্ছে…',
-    'teach.unlock.done': 'আনলক হয়েছে।',
-    'teach.form.title': 'নতুন কিছু শেখান',
-    'teach.form.link': 'ভিডিও / গাইডের লিংক',
-    'teach.form.link.ph': 'যেমন: https://www.youtube.com/watch?v=…',
-    'teach.form.title.label': 'শিরোনাম',
-    'teach.form.title.ph': 'যেমন: CNC খোদাই করা খাট',
-    'teach.form.skill': 'কী দক্ষতা শেখাতে চান? (বিবরণ)',
-    'teach.form.skill.ph': 'যেমন: ফুলের নকশা খোদাই করার ধাপ, মাপ ও কাটার নিয়ম',
-    'teach.form.btn': 'শেখার তালিকায় যোগ করুন',
-    'teach.form.sending': 'যোগ করা হচ্ছে…',
-    'teach.form.done': 'যোগ হয়েছে — শেখার তালিকায় "অপেক্ষমাণ" অবস্থায় আছে।',
-    'teach.list.title': 'শেখার উপাদান',
-    'teach.list.empty': 'এখনো কোনো শেখার উপাদান নেই।',
-    'teach.list.loading': 'লোড হচ্ছে…',
-    'teach.status.pending': 'অপেক্ষমাণ',
-    'teach.status.tried': 'চেষ্টা করা হয়েছে',
-    'teach.status.learned': 'শেখা হয়েছে',
-    'teach.btn.tried': 'চেষ্টা করেছি',
-    'teach.btn.learned': 'শেখা হয়েছে',
-    'teach.btn.working': '…',
-    'teach.skill.label': 'দক্ষতা:',
-    'teach.error.network': 'ইন্টারনেট সংযোগে সমস্যা — আবার চেষ্টা করুন।',
-  },
-  en: {
-    'lang.toggle': 'বাংলা',
-    'nav.home': 'Home',
-    'nav.library': 'Design Library',
-    'teach.title': 'Teach the Software',
-    'teach.sub': 'The Admin (Limon) teaches the software new skills by sending video or guide links.',
-    'teach.honest': 'Automatic video analysis is not here yet — the skill description you write is the basis of learning.',
-    'teach.admin.only': 'Only the Admin can use this page. Please sign in with the Admin account.',
-    'teach.signin.link': 'Sign In',
-    'teach.unlock.title': 'Unlock with the Admin PIN',
-    'teach.unlock.note': 'Teaching needs the Admin PIN (unlock lasts 30 minutes).',
-    'teach.unlock.pin': 'Admin PIN (6 digits)',
-    'teach.unlock.btn': 'Unlock',
-    'teach.unlocking': 'Unlocking…',
-    'teach.unlock.done': 'Unlocked.',
-    'teach.form.title': 'Teach something new',
-    'teach.form.link': 'Video / guide link',
-    'teach.form.link.ph': 'e.g. https://www.youtube.com/watch?v=…',
-    'teach.form.title.label': 'Title',
-    'teach.form.title.ph': 'e.g. CNC carved bed',
-    'teach.form.skill': 'What skill should it learn? (description)',
-    'teach.form.skill.ph': 'e.g. steps, measurements and cutting rules for floral carving',
-    'teach.form.btn': 'Add to the learning list',
-    'teach.form.sending': 'Adding…',
-    'teach.form.done': 'Added — it is "pending" in the learning list.',
-    'teach.list.title': 'Learning materials',
-    'teach.list.empty': 'No learning materials yet.',
-    'teach.list.loading': 'Loading…',
-    'teach.status.pending': 'Pending',
-    'teach.status.tried': 'Tried',
-    'teach.status.learned': 'Learned',
-    'teach.btn.tried': 'Tried it',
-    'teach.btn.learned': 'Learned',
-    'teach.btn.working': '…',
-    'teach.skill.label': 'Skill:',
-    'teach.error.network': 'Connection problem — please try again.',
-  },
-};
+var TEACH_LANG = localStorage.getItem('sr-cnc-lang') || 'bn';
+if (TEACH_LANG !== 'bn' && TEACH_LANG !== 'en') TEACH_LANG = 'bn';
 
-var LANG = localStorage.getItem('sr-cnc-lang') || 'bn';
-if (LANG !== 'bn' && LANG !== 'en') LANG = 'bn';
-
+// Read from the consolidated table (public/js/i18n.js).
 function T(key) {
-  return (STRINGS[LANG] && STRINGS[LANG][key]) || STRINGS.bn[key] || key;
+  return (typeof window.SR_T === 'function') ? window.SR_T(key) : key;
 }
 
 function applyLang() {
-  LANG = localStorage.getItem('sr-cnc-lang') || 'bn';
-  if (LANG !== 'bn' && LANG !== 'en') LANG = 'bn';
-  document.documentElement.lang = LANG === 'bn' ? 'bn' : 'en';
-  document.querySelectorAll('[data-teach-i18n]').forEach(function (el) {
-    el.textContent = T(el.getAttribute('data-teach-i18n'));
-  });
-  document.querySelectorAll('[data-teach-i18n-ph]').forEach(function (el) {
-    el.setAttribute('placeholder', T(el.getAttribute('data-teach-i18n-ph')));
-  });
+  // Static labels are rendered by SR_SET_LANG itself (teach.html uses
+  // data-i18n now). This only syncs the local TEACH_LANG and re-renders the
+  // dynamic list. NOTE: do NOT call SR_SET_LANG here — SR_SET_LANG
+  // dispatches 'sr-lang-changed', which calls applyLang, which would
+  // loop forever.
+  TEACH_LANG = window.SR_LANG || localStorage.getItem('sr-cnc-lang') || 'bn';
+  if (TEACH_LANG !== 'bn' && TEACH_LANG !== 'en') TEACH_LANG = 'bn';
   renderList(); // re-render dynamic list labels in the new language
 }
 

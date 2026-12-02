@@ -1,21 +1,43 @@
-// SR CNC EXPERT — Phase 1 service worker.
+// SR CNC EXPERT — Phase 5 service worker.
 // App shell + static previews are cached for offline viewing (view-only).
 // API responses are network-first and never cached (designs come from D1).
 // Offline: NO download, NO upload, NO sharing — view only (owner rule).
-const CACHE = 'sr-cnc-expert-v1';
+// Cache version bumped in Phase 5: precaches the CURRENT brand files and
+// the current pages + JS. Deleted files (/js/app.js) and stale brand paths
+// (logo-gold-on-navy.svg, banner-approved.webp, banner-mobile.jpg) are NOT
+// cached — the old cache is wiped on activate.
+const CACHE = 'sr-cnc-expert-v5';
 const SHELL = [
   '/',
   '/index.html',
+  '/library.html',
   '/design.html',
+  '/login.html',
+  '/admin.html',
+  '/teach.html',
+  '/upload.html',
+  '/projects.html',
+  '/new-design.html',
   '/css/app.css',
   '/js/i18n.js',
-  '/js/app.js',
+  '/js/auth.js',
+  '/js/home.js',
+  '/js/library.js',
   '/js/design.js',
+  '/js/admin.js',
+  '/js/teach.js',
+  '/js/upload.js',
+  '/js/projects.js',
+  '/js/new-design.js',
+  '/js/learn.js',
   '/manifest.webmanifest',
-  '/assets/brand/logo-gold-on-navy.svg',
-  '/assets/brand/banner-approved.webp',
-  '/assets/brand/banner-mobile.jpg',
+  '/assets/brand/logo-final.webp',
+  '/assets/brand/banner-final.webp',
+  '/assets/brand/banner-mobile-final.webp',
+  '/assets/brand/founder-portrait.webp',
   '/assets/brand/favicon.png',
+  '/assets/brand/icon-192.png',
+  '/assets/brand/icon-512.png',
 ];
 
 self.addEventListener('install', (event) => {

@@ -1,10 +1,13 @@
-// SR CNC EXPERT — New Design page (Phase 4).
+// SR CNC EXPERT — New Design page (Phase 4; Phase 5: strings in /js/i18n.js).
 // Three paths: measurement (real geometry from W×H), learned-style (real
 // scaling of a source design's stored geometry, with learned ratios from
 // GET /api/learn/ratios shown as reference), and photo (honestly not
 // implemented — no fake geometry, the button is disabled).
 (function () {
   'use strict';
+
+  // This page owns the language toggle (see /js/auth.js).
+  window.SR_LANG_TOGGLE_OWNED = true;
 
   var guestNote = document.getElementById('guestNote');
   var forms = document.getElementById('forms');
@@ -35,8 +38,9 @@
     var h = d.bounds ? Math.round(d.bounds[3] - d.bounds[1]) : '?';
     div.innerHTML = '<h3></h3><p class="meta"></p>';
     div.querySelector('h3').textContent = d.id + ' — ' + w + ' × ' + h + ' (' + (d.units || 'unknown') + ')';
-    div.querySelector('.meta').textContent =
-      (data.polylines || 0) + ' polylines, ' + (data.closedPolylines || 0) + ' closed • প্রাইভেট — অ্যাডমিন প্রকাশ করলে লাইব্রেরিতে দেখা যাবে, তখন DXF/SVG/STL ডাউনলোড করা যাবে।';
+    div.querySelector('.meta').textContent = window.SR_T('newdesign.result.note', {
+      polys: data.polylines || 0, closed: data.closedPolylines || 0,
+    });
     resultList.prepend(div);
   }
 
@@ -45,7 +49,7 @@
     var data = null;
     try { data = await res.json(); } catch (e) { /* ignore */ }
     if (!res.ok) throw new Error((data && (data.error_bn || data.error)) || ('HTTP ' + res.status));
-    showMsg(msgEl, 'ডিজাইন বানানো হয়েছে — প্রাইভেট হিসেবে সংরক্ষিত।', true);
+    showMsg(msgEl, window.SR_T('newdesign.created'), true);
     showResult(data);
     return data;
   }
@@ -85,6 +89,7 @@
   });
 
   async function loadRatios() {
+    while (sourceSel.options.length > 1) sourceSel.remove(1);
     try {
       var res = await fetch('/api/learn/ratios');
       if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -93,17 +98,17 @@
         return c.category + ' ' + c.ratio + ':1 (' + c.count + ')';
       }).join(' • ');
       ratioRef.textContent = cats
-        ? 'শেখা অনুপাত (প্রস্থ:উচ্চতা, ক্যাটাগরির গড়): ' + cats
-        : 'শেখা অনুপাত এখনো আসেনি।';
+        ? window.SR_T('newdesign.ratios.label', { cats: cats })
+        : window.SR_T('newdesign.ratios.none');
       // Source-design picker from the same reference data.
       (data.perDesign || []).forEach(function (d) {
         var o = document.createElement('option');
         o.value = d.designId;
-        o.textContent = d.name + ' — ' + d.width + ' × ' + d.height + ' (অনুপাত ' + d.ratio + ':1)';
+        o.textContent = window.SR_T('newdesign.source.option', { name: d.name, w: d.width, h: d.height, r: d.ratio });
         sourceSel.appendChild(o);
       });
     } catch (e) {
-      ratioRef.textContent = 'শেখা অনুপাত এখনো লোড করা যায়নি — মূল ডিজাইনের আসল মাপ দিয়েই স্কেল করা হবে।';
+      ratioRef.textContent = window.SR_T('newdesign.ratios.error');
       // Fallback picker: public library list.
       try {
         var dRes = await fetch('/api/designs');
@@ -121,6 +126,9 @@
   langBtn.addEventListener('click', function () {
     window.SR_SET_LANG(window.SR_LANG === 'bn' ? 'en' : 'bn');
     langBtn.textContent = window.SR_T('lang.toggle');
+  });
+  document.addEventListener('sr-lang-changed', function () {
+    if (!forms.hidden) loadRatios();
   });
   document.documentElement.lang = window.SR_LANG === 'bn' ? 'bn' : 'en';
   window.SR_SET_LANG(window.SR_LANG);

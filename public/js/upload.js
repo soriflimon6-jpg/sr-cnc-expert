@@ -7,43 +7,12 @@
 (function () {
   'use strict';
 
-  var STRINGS = {
-    bn: {
-      'upload.guest': 'আপলোড করতে সাইন ইন করুন।',
-      'upload.design.note': 'সম্পূর্ণ ডিজাইন ফাইল (DXF, SVG বা STL) আপনার ব্যক্তিগত সংরক্ষণ হিসেবে রাখা হবে। ছবি আপলোড করা যাবে না।',
-      'upload.photo.note': 'রিকভারি / রেফারেন্স ছবি — শুধুমাত্র অ্যাডমিন। ফাইল হিসেবে সংরক্ষিত হবে।',
-      'upload.learning.note': 'শেখার উপাদান (টিউটোরিয়াল, রেফারেন্স, গাইড) — শুধুমাত্র অ্যাডমিন।',
-      'upload.backup.note': 'ব্যাকআপ পুনরুদ্ধার — JSON ব্যাকআপ এখনই পুনরুদ্ধার হবে; ZIP শুধু সংরক্ষিত হবে।',
-      'upload.no.file': 'একটি ফাইল বেছে নিন।',
-      'upload.offline': 'অফলাইনে আছেন — আপলোড বন্ধ।',
-      'upload.uploading': 'আপলোড হচ্ছে…',
-      'upload.done': 'আপলোড হয়েছে।',
-      'upload.design.done': 'ডিজাইন সংরক্ষিত হয়েছে (প্রাইভেট) — অ্যাডমিন প্রকাশ করলে লাইব্রেরিতে দেখা যাবে।',
-      'upload.error.network': 'ইন্টারনেট সংযোগে সমস্যা — আবার চেষ্টা করুন।',
-      'mine.empty': 'এখনো কোনো ফাইল আপলোড করা হয়নি।',
-      'mine.download': 'ডাউনলোড',
-      'mine.private': 'প্রাইভেট',
-    },
-    en: {
-      'upload.guest': 'Sign in to upload.',
-      'upload.design.note': 'A complete design file (DXF, SVG or STL) is kept as your personal storage. Photos are not accepted.',
-      'upload.photo.note': 'Recovery / reference photo — Admin only. Stored as a file.',
-      'upload.learning.note': 'Learning material (tutorials, references, guides) — Admin only.',
-      'upload.backup.note': 'Backup restore — a JSON backup is restored immediately; a ZIP is only stored.',
-      'upload.no.file': 'Choose a file.',
-      'upload.offline': 'You are offline — uploads are disabled.',
-      'upload.uploading': 'Uploading…',
-      'upload.done': 'Uploaded.',
-      'upload.design.done': 'Design saved (private) — it will appear in the library once the Admin publishes it.',
-      'upload.error.network': 'Connection problem — please try again.',
-      'mine.empty': 'No files uploaded yet.',
-      'mine.download': 'Download',
-      'mine.private': 'Private',
-    },
-  };
-  var LANG = localStorage.getItem('sr-cnc-lang') || 'bn';
-  if (LANG !== 'bn' && LANG !== 'en') LANG = 'bn';
-  function T(k) { return (STRINGS[LANG] && STRINGS[LANG][k]) || STRINGS.bn[k] || k; }
+  // This page owns the language toggle (see /js/auth.js).
+  window.SR_LANG_TOGGLE_OWNED = true;
+
+  // All strings live in /js/i18n.js (window.SR_I18N, Phase 5
+  // consolidation) — this file has no string table of its own.
+  function T(k) { return (typeof window.SR_T === 'function') ? window.SR_T(k) : k; }
 
   var netBanner = document.getElementById('offlineBanner');
   var guestNote = document.getElementById('guestNote');
@@ -141,9 +110,7 @@
     if (!user.isAdmin) {
       // Users only ever upload design files: hide the Admin-only kinds.
       Array.prototype.forEach.call(kindEl.querySelectorAll('[data-admin-only]'), function (opt) { opt.remove(); });
-      document.getElementById('sizeNote').textContent = LANG === 'bn'
-        ? 'সর্বোচ্চ ২৫ MB। শুধুমাত্র সম্পূর্ণ ডিজাইন ফাইল (DXF, SVG বা STL)।'
-        : 'Max 25 MB. Complete design files only (DXF, SVG or STL).';
+      document.getElementById('sizeNote').textContent = T('upload.size.user');
     }
     await loadMine();
   }
@@ -178,7 +145,7 @@
       showMsg(e.message, false);
     } finally {
       uploadBtn.disabled = navigator.onLine === false;
-      uploadBtn.textContent = LANG === 'bn' ? 'আপলোড করুন' : 'Upload';
+      uploadBtn.textContent = T('upload.btn');
     }
   });
 

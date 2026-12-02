@@ -1,10 +1,13 @@
-// SR CNC EXPERT — home page (Phase 4).
+// SR CNC EXPERT — home page (Phase 4; Phase 5: strings in /js/i18n.js).
 // Home = banner + exactly 5 big buttons; NO designs load here (the library
 // lives on /library). This script only: online/offline indicator + banner,
 // live counts on two buttons, the upload-permission request form, SW
 // registration, and the language toggle.
 (function () {
   'use strict';
+
+  // This page owns the language toggle (see /js/auth.js).
+  window.SR_LANG_TOGGLE_OWNED = true;
 
   var netStatus = document.getElementById('netStatus');
   var offlineBanner = document.getElementById('offlineBanner');
@@ -16,32 +19,36 @@
 
   function renderNet() {
     var online = navigator.onLine !== false;
-    netStatus.textContent = online ? '● অনলাইন' : '● অফলাইন';
+    netStatus.textContent = window.SR_T(online ? 'net.online' : 'net.offline');
     netStatus.classList.toggle('online', online);
     netStatus.classList.toggle('offline', !online);
     offlineBanner.classList.toggle('show', !online);
+    // Upload-permission request cannot be sent offline: disable its button.
+    // (Looked up fresh: renderNet() first runs before `form` is assigned.)
+    var reqForm = document.getElementById('uploadReqForm');
+    var reqBtn = reqForm && reqForm.querySelector('button[type="submit"]');
+    if (reqBtn) reqBtn.disabled = !online;
   }
   window.addEventListener('online', renderNet);
   window.addEventListener('offline', renderNet);
   renderNet();
 
   // Live counts for the buttons (best-effort; static labels stay if offline).
-  fetch('/api/designs').then(function (r) { return r.json(); }).then(function (j) {
-    var sub = document.getElementById('allDesignsSub');
-    if (sub && typeof j.count === 'number') {
-      sub.textContent = window.SR_LANG === 'bn'
-        ? 'মালিকের আসল CNC ডিজাইন — ' + fmtNum(j.count) + 'টি'
-        : 'The owner’s real CNC designs — ' + j.count;
-    }
-  }).catch(function () { /* offline: keep the static label */ });
-  fetch('/api/categories').then(function (r) { return r.json(); }).then(function (j) {
-    var sub = document.getElementById('categoriesSub');
-    if (sub && typeof j.count === 'number') {
-      sub.textContent = window.SR_LANG === 'bn'
-        ? 'ক্যাটাগরি অনুযায়ী ডিজাইন দেখুন — ' + fmtNum(j.count) + 'টি ক্যাটাগরি'
-        : 'Browse designs by category — ' + j.count + ' categories';
-    }
-  }).catch(function () { /* offline: keep the static label */ });
+  function loadCounts() {
+    fetch('/api/designs').then(function (r) { return r.json(); }).then(function (j) {
+      var sub = document.getElementById('allDesignsSub');
+      if (sub && typeof j.count === 'number') {
+        sub.textContent = window.SR_T('home.count.designs', { n: fmtNum(j.count) });
+      }
+    }).catch(function () { /* offline: keep the static label */ });
+    fetch('/api/categories').then(function (r) { return r.json(); }).then(function (j) {
+      var sub = document.getElementById('categoriesSub');
+      if (sub && typeof j.count === 'number') {
+        sub.textContent = window.SR_T('home.count.categories', { n: fmtNum(j.count) });
+      }
+    }).catch(function () { /* offline: keep the static label */ });
+  }
+  loadCounts();
 
   // Upload-permission request form (signed-in users only).
   var form = document.getElementById('uploadReqForm');
@@ -60,28 +67,17 @@
   refreshAuth();
   // auth.js resolves the session asynchronously; re-check shortly after load.
   setTimeout(refreshAuth, 800);
-  document.addEventListener('sr-lang-changed', function () {
-    if (document.getElementById('allDesignsSub')) {
-      // Re-fetch counts so the sublabels follow the new language.
-      fetch('/api/designs').then(function (r) { return r.json(); }).then(function (j) {
-        var sub = document.getElementById('allDesignsSub');
-        if (sub && typeof j.count === 'number') {
-          sub.textContent = window.SR_LANG === 'bn'
-            ? 'মালিকের আসল CNC ডিজাইন — ' + fmtNum(j.count) + 'টি'
-            : 'The owner’s real CNC designs — ' + j.count;
-        }
-      }).catch(function () {});
-    }
-  });
+  // Re-fetch counts so the sublabels follow the new language.
+  document.addEventListener('sr-lang-changed', loadCounts);
   form.addEventListener('submit', async function (ev) {
     ev.preventDefault();
     var reason = (reasonEl.value || '').trim();
     if (!reason) {
-      showMsg('অনুরোধের কারণ লিখুন।', false);
+      showMsg(window.SR_T('home.req.reason.required'), false);
       return;
     }
     if (navigator.onLine === false) {
-      showMsg('অফলাইনে আছেন — অনুরোধ পাঠানো যাবে না।', false);
+      showMsg(window.SR_T('home.req.offline'), false);
       return;
     }
     var btn = form.querySelector('button[type="submit"]');
@@ -96,7 +92,7 @@
       var data = null;
       try { data = await res.json(); } catch (e) { /* ignore */ }
       if (!res.ok) throw new Error((data && (data.error_bn || data.error)) || ('HTTP ' + res.status));
-      showMsg('অনুরোধ পাঠানো হয়েছে — অ্যাডমিন দেখে সিদ্ধান্ত নেবেন।', true);
+      showMsg(window.SR_T('home.req.sent'), true);
       form.reset();
     } catch (e) {
       showMsg(e.message, false);

@@ -19,27 +19,27 @@
     </div>
     <div class="spacer"></div>
     <a class="nav-link" href="/" data-i18n="nav.home">হোম</a>
-    <a class="nav-link" href="/library">ডিজাইন লাইব্রেরি</a>
+    <a class="nav-link" href="/library" data-i18n="nav.library">ডিজাইন লাইব্রেরি</a>
     <button class="lang-toggle" id="langToggle" type="button">English</button>
   </header>
 
   <main class="wrap">
-    <h1 class="page-title">👑 অ্যাডমিন প্যানেল</h1>
-    <p class="page-sub">শুধুমাত্র অ্যাডমিনের জন্য — প্রকাশ, শেখা, ব্যবহারকারী, ব্যাকআপ।</p>
+    <h1 class="page-title" data-i18n="admin.title">👑 অ্যাডমিন প্যানেল</h1>
+    <p class="page-sub" data-i18n="admin.sub">শুধুমাত্র অ্যাডমিনের জন্য — প্রকাশ, শেখা, ব্যবহারকারী, ব্যাকআপ।</p>
 
     <p id="gateNote" class="loading">অ্যাডমিন যাচাই করা হচ্ছে…</p>
     <div id="denied" class="error-box" hidden>
-      <strong>দুঃখিত — এই পাতাটি শুধুমাত্র অ্যাডমিনের জন্য।</strong><br>
-      আপনি অ্যাডমিন নন। অ্যাডমিন অ্যাকাউন্ট দিয়ে <a href="/login.html">সাইন ইন করুন</a>।
+      <strong data-i18n="admin.denied">দুঃখিত — এই পাতাটি শুধুমাত্র অ্যাডমিনের জন্য।</strong><br>
+      <span data-i18n-html="admin.denied.line">আপনি অ্যাডমিন নন। অ্যাডমিন অ্যাকাউন্ট দিয়ে <a href="/login.html">সাইন ইন করুন</a>।</span>
     </div>
 
     <section class="form-panel" id="pinSection" hidden>
-      <h2>অ্যাডমিন পিন দিয়ে আনলক করুন</h2>
-      <p class="muted">সংবেদনশীল অংশ (প্রকাশ, ব্যবহারকারী, ব্যাকআপ) দেখতে পিন দরকার। আনলক ৩০ মিনিট থাকে।</p>
+      <h2 data-i18n="admin.unlock.title">অ্যাডমিন পিন দিয়ে আনলক করুন</h2>
+      <p class="muted" data-i18n="admin.unlock.note">সংবেদনশীল অংশ (প্রকাশ, ব্যবহারকারী, ব্যাকআপ) দেখতে পিন দরকার। আনলক ৩০ মিনিট থাকে।</p>
       <form id="unlockForm">
-        <label class="field" for="pinInput">অ্যাডমিন পিন (৬ সংখ্যা)</label>
-        <input class="field" id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="৬ সংখ্যার পিন" required>
-        <div class="btn-row"><button class="btn" type="submit">আনলক করুন</button></div>
+        <label class="field" for="pinInput" data-i18n="auth.pin">অ্যাডমিন পিন (৬ সংখ্যা)</label>
+        <input class="field" id="pinInput" type="password" inputmode="numeric" maxlength="6" data-i18n-ph="auth.pin.ph" placeholder="৬ সংখ্যার পিন" required>
+        <div class="btn-row"><button class="btn" type="submit" data-i18n="admin.unlock.btn">আনলক করুন</button></div>
         <p class="msg" id="unlockMsg"></p>
       </form>
       <p class="muted small" id="unlockState"></p>
@@ -47,86 +47,86 @@
 
     <div id="dashboard" hidden>
       <section class="admin-section" id="queueSection">
-        <h2>⏳ প্রকাশ ও প্রাইভেসি — পাবলিশের অপেক্ষায়</h2>
-        <p class="muted">প্রাইভেট ডিজাইন (আপলোড / বানানো / শেখা) — প্রকাশ করলে পাবলিক লাইব্রেরিতে দেখা যাবে।</p>
+        <h2 data-i18n="admin.queue.title">⏳ প্রকাশ ও প্রাইভেসি — পাবলিশের অপেক্ষায়</h2>
+        <p class="muted" data-i18n="admin.queue.note">প্রাইভেট ডিজাইন (আপলোড / বানানো / শেখা) — প্রকাশ করলে পাবলিক লাইব্রেরিতে দেখা যাবে।</p>
         <div class="list" id="queueList"></div>
-        <p class="muted" id="queueEmpty" hidden>পাবলিশের অপেক্ষায় কোনো ডিজাইন নেই।</p>
+        <p class="muted" id="queueEmpty" hidden data-i18n="admin.empty.queue">পাবলিশের অপেক্ষায় কোনো ডিজাইন নেই।</p>
       </section>
 
       <section class="admin-section" id="learnedSection">
-        <h2>সফটওয়্যার যা শিখেছে</h2>
-        <p class="muted">স্থায়ী লাইব্রেরি — অনুমোদিত জ্ঞান ও শেখা ডিজাইন।</p>
+        <h2 data-i18n="admin.learned.title">সফটওয়্যার যা শিখেছে</h2>
+        <p class="muted" data-i18n="admin.learned.note">স্থায়ী লাইব্রেরি — অনুমোদিত জ্ঞান ও শেখা ডিজাইন।</p>
         <div class="list" id="learnedList"></div>
-        <h3>শেখার ফিড</h3>
+        <h3 data-i18n="admin.feed.title">শেখার ফিড</h3>
         <div class="list" id="feedList"></div>
       </section>
 
       <section class="admin-section" id="teachingSection">
-        <h2>সফটওয়্যার যা প্র্যাকটিস করছে</h2>
-        <p class="muted">শেখার উপাদান — চেষ্টা / শেখা হয়েছে বলে এগিয়ে নিন। <a href="/teach.html">সফটওয়্যারকে শেখানো →</a></p>
+        <h2 data-i18n="admin.teaching.title">সফটওয়্যার যা প্র্যাকটিস করছে</h2>
+        <p class="muted" data-i18n-html="admin.teaching.note">শেখার উপাদান — চেষ্টা / শেখা হয়েছে বলে এগিয়ে নিন। <a href="/teach.html">সফটওয়্যারকে শেখানো →</a></p>
         <div class="list" id="teachingList"></div>
       </section>
 
       <section class="admin-section" id="usersSection">
-        <h2>ব্যবহারকারী</h2>
+        <h2 data-i18n="admin.users.title">ব্যবহারকারী</h2>
         <div class="list" id="usersList"></div>
       </section>
 
       <section class="admin-section" id="activitySection">
-        <h2>সাম্প্রতিক কাজ (অ্যাক্টিভিটি)</h2>
+        <h2 data-i18n="admin.activity.title">সাম্প্রতিক কাজ (অ্যাক্টিভিটি)</h2>
         <div class="list" id="activityList"></div>
       </section>
 
       <section class="admin-section" id="requestsSection">
-        <h2>আপলোডের অনুমতির অনুরোধ</h2>
+        <h2 data-i18n="admin.requests.title">আপলোডের অনুমতির অনুরোধ</h2>
         <div class="list" id="requestsList"></div>
-        <p class="muted" id="requestsEmpty" hidden>কোনো অনুরোধ নেই।</p>
+        <p class="muted" id="requestsEmpty" hidden data-i18n="admin.empty.requests">কোনো অনুরোধ নেই।</p>
       </section>
 
       <section class="admin-section" id="settingsSection">
-        <h2>অ্যাডমিন সেটিংস</h2>
+        <h2 data-i18n="admin.settings.title">অ্যাডমিন সেটিংস</h2>
         <form id="settingsForm" class="form-panel">
-          <label class="field" for="setEmail">প্রধান অ্যাডমিন জিমেইল</label>
+          <label class="field" for="setEmail" data-i18n="admin.settings.email">প্রধান অ্যাডমিন জিমেইল</label>
           <input class="field" id="setEmail" type="email">
-          <label class="field" for="setUsername">প্রধান অ্যাডমিন ইউজারনেম</label>
+          <label class="field" for="setUsername" data-i18n="admin.settings.username">প্রধান অ্যাডমিন ইউজারনেম</label>
           <input class="field" id="setUsername" type="text">
-          <div class="btn-row"><button class="btn" type="submit">সংরক্ষণ করুন</button></div>
+          <div class="btn-row"><button class="btn" type="submit" data-i18n="admin.settings.save">সংরক্ষণ করুন</button></div>
           <p class="msg" id="settingsMsg"></p>
         </form>
         <form id="addGmailForm" class="form-panel">
-          <h3>আরেকটি জিমেইল অ্যাডমিন করুন</h3>
-          <label class="field" for="addGmail">জিমেইল</label>
-          <input class="field" id="addGmail" type="email" placeholder="যেমন: helper@gmail.com">
-          <div class="btn-row"><button class="btn" type="submit">অ্যাডমিন যোগ করুন</button></div>
+          <h3 data-i18n="admin.settings.add.title">আরেকটি জিমেইল অ্যাডমিন করুন</h3>
+          <label class="field" for="addGmail" data-i18n="admin.settings.gmail">জিমেইল</label>
+          <input class="field" id="addGmail" type="email" data-i18n-ph="admin.settings.gmail.ph" placeholder="যেমন: helper@gmail.com">
+          <div class="btn-row"><button class="btn" type="submit" data-i18n="admin.gmail.add">অ্যাডমিন যোগ করুন</button></div>
           <p class="msg" id="addGmailMsg"></p>
         </form>
         <div class="list" id="gmailList"></div>
       </section>
 
       <section class="admin-section" id="backupSection">
-        <h2>ব্যাকআপ</h2>
-        <p class="muted">ব্যাকআপে পাসওয়ার্ড বা পিনের হ্যাশ থাকে না; ফাইলের তথ্য (BLOB) থাকে না — শুধু মেটাডেটা।</p>
+        <h2 data-i18n="admin.backup.title">ব্যাকআপ</h2>
+        <p class="muted" data-i18n="admin.backup.note">ব্যাকআপে পাসওয়ার্ড বা পিনের হ্যাশ থাকে না; ফাইলের তথ্য (BLOB) থাকে না — শুধু মেটাডেটা।</p>
         <div class="btn-row">
-          <button class="btn" type="button" id="backupExportBtn">ব্যাকআপ ডাউনলোড (JSON)</button>
+          <button class="btn" type="button" id="backupExportBtn" data-i18n="admin.backup.export">ব্যাকআপ ডাউনলোড (JSON)</button>
         </div>
         <form id="backupRestoreForm" class="form-panel" style="margin-top:12px">
-          <h3>ব্যাকআপ থেকে পুনরুদ্ধার</h3>
-          <label class="field" for="backupFile">ব্যাকআপ JSON ফাইল</label>
+          <h3 data-i18n="admin.backup.restore.title">ব্যাকআপ থেকে পুনরুদ্ধার</h3>
+          <label class="field" for="backupFile" data-i18n="admin.backup.file">ব্যাকআপ JSON ফাইল</label>
           <input class="field" id="backupFile" type="file" accept=".json,application/json" required>
-          <div class="btn-row"><button class="btn" type="submit">পুনরুদ্ধার করুন</button></div>
+          <div class="btn-row"><button class="btn" type="submit" data-i18n="admin.backup.restore">পুনরুদ্ধার করুন</button></div>
           <p class="msg" id="backupMsg"></p>
         </form>
       </section>
 
       <section class="admin-section" id="pinSetupSection">
-        <h2>অ্যাডমিন পিন সেট / বদলান</h2>
+        <h2 data-i18n="admin.pin.title">অ্যাডমিন পিন সেট / বদলান</h2>
         <form id="pinSetupForm" class="form-panel">
-          <p class="muted">প্রথমবার শুধু নতুন পিন দিন। পিন বদলাতে পুরোনো পিনও দিতে হবে।</p>
-          <label class="field" for="oldPin">পুরোনো পিন (বদলানোর সময়)</label>
-          <input class="field" id="oldPin" type="password" inputmode="numeric" maxlength="6" placeholder="৬ সংখ্যা (ঐচ্ছিক)">
-          <label class="field" for="newPin">নতুন পিন (৬ সংখ্যা)</label>
-          <input class="field" id="newPin" type="password" inputmode="numeric" maxlength="6" placeholder="৬ সংখ্যার নতুন পিন" required>
-          <div class="btn-row"><button class="btn" type="submit">পিন সংরক্ষণ করুন</button></div>
+          <p class="muted" data-i18n="admin.pin.note">প্রথমবার শুধু নতুন পিন দিন। পিন বদলাতে পুরোনো পিনও দিতে হবে।</p>
+          <label class="field" for="oldPin" data-i18n="admin.pin.old">পুরোনো পিন (বদলানোর সময়)</label>
+          <input class="field" id="oldPin" type="password" inputmode="numeric" maxlength="6" data-i18n-ph="admin.pin.old.ph" placeholder="৬ সংখ্যা (ঐচ্ছিক)">
+          <label class="field" for="newPin" data-i18n="admin.pin.new">নতুন পিন (৬ সংখ্যা)</label>
+          <input class="field" id="newPin" type="password" inputmode="numeric" maxlength="6" data-i18n-ph="admin.pin.new.ph" placeholder="৬ সংখ্যার নতুন পিন" required>
+          <div class="btn-row"><button class="btn" type="submit" data-i18n="admin.pin.save">পিন সংরক্ষণ করুন</button></div>
           <p class="msg" id="pinSetupMsg"></p>
         </form>
       </section>
@@ -137,10 +137,10 @@
     <div class="wrap cols">
       <div>
         <strong>SR CNC EXPERT</strong><br>
-        <span>সব ডিজাইন মালিকের নিজস্ব। একক অজানা ফাইলের মাপ যাচাই না করে CNC মেশিনে চালাবেন না।</span>
+        <span data-i18n="footer.note">সব ডিজাইন মালিকের নিজস্ব। একক অজানা ফাইলের মাপ যাচাই না করে CNC মেশিনে চালাবেন না।</span>
       </div>
       <div>
-        <span>Phase 4 — ড্যাশবোর্ড, আপলোড ও অ্যাডমিন প্যানেল</span><br>
+        <span data-i18n="footer.phase">Phase 5 — সম্পূর্ণ সংস্করণ</span><br>
         <span class="small">PRECISION • CREATIVITY • INNOVATION</span>
       </div>
     </div>
@@ -148,7 +148,6 @@
 
   <script src="/js/i18n.js"></script>
   <script src="/js/auth.js"></script>
-  <script src="/js/auth-i18n-fix.js"></script>
   <script src="/js/admin.js"></script>
 </body>
 </html>

@@ -9,5 +9,5 @@ export async function onRequestGet(context: EventContext<Env, any, any>): Promis
   } catch {
     db = 'error';
   }
-  return json({ status: 'ok', app: 'SR CNC EXPERT', phase: 1, db, time: new Date().toISOString() });
+  return json({ status: 'ok', app: 'SR CNC EXPERT', phase: 5, db, time: new Date().toISOString() });
 }

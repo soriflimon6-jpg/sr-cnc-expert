@@ -19,51 +19,51 @@
     </div>
     <div class="spacer"></div>
     <a class="nav-link" href="/" data-i18n="nav.home">হোম</a>
-    <a class="nav-link" href="/library">ডিজাইন লাইব্রেরি</a>
+    <a class="nav-link" href="/library" data-i18n="nav.library">ডিজাইন লাইব্রেরি</a>
     <button class="lang-toggle" id="langToggle" type="button">English</button>
   </header>
 
-  <div class="offline-banner" id="offlineBanner">অফলাইনে আছেন — শুধু দেখা যাবে, ডাউনলোড/আপলোড বন্ধ</div>
+  <div class="offline-banner" id="offlineBanner" data-i18n="pwa.offline.banner">অফলাইনে আছেন — শুধু দেখা যাবে, ডাউনলোড/আপলোড বন্ধ</div>
 
   <main class="wrap">
-    <h1 class="page-title">আপলোড</h1>
-    <p class="page-sub">অফলাইনে আপলোড বন্ধ — শুধু দেখা যাবে।</p>
+    <h1 class="page-title" data-i18n="upload.title">আপলোড</h1>
+    <p class="page-sub" data-i18n="upload.sub">অফলাইনে আপলোড বন্ধ — শুধু দেখা যাবে।</p>
 
-    <p id="guestNote" hidden>আপলোড করতে <a href="/login.html">সাইন ইন করুন</a>।</p>
+    <p id="guestNote" hidden data-i18n-html="upload.guest">আপলোড করতে <a href="/login.html">সাইন ইন করুন</a>।</p>
 
     <section class="form-panel" id="uploadSection" hidden>
-      <h2>কী আপলোড করতে চান</h2>
+      <h2 data-i18n="upload.what">কী আপলোড করতে চান</h2>
       <form id="uploadForm">
-        <label class="field" for="kind">ধরন</label>
+        <label class="field" for="kind" data-i18n="upload.kind">ধরন</label>
         <select class="field" id="kind">
-          <option value="design">ডিজাইন ফাইল (DXF / SVG / STL)</option>
-          <option value="photo" data-admin-only="1">ছবি — রিকভারি / রেফারেন্স (শুধু অ্যাডমিন)</option>
-          <option value="learning" data-admin-only="1">শেখার উপাদান (শুধু অ্যাডমিন)</option>
-          <option value="backup" data-admin-only="1">ব্যাকআপ পুনরুদ্ধার — JSON / ZIP (শুধু অ্যাডমিন)</option>
+          <option value="design" data-i18n="upload.kind.design">ডিজাইন ফাইল (DXF / SVG / STL)</option>
+          <option value="photo" data-admin-only="1" data-i18n="upload.kind.photo">ছবি — রিকভারি / রেফারেন্স (শুধু অ্যাডমিন)</option>
+          <option value="learning" data-admin-only="1" data-i18n="upload.kind.learning">শেখার উপাদান (শুধু অ্যাডমিন)</option>
+          <option value="backup" data-admin-only="1" data-i18n="upload.kind.backup">ব্যাকআপ পুনরুদ্ধার — JSON / ZIP (শুধু অ্যাডমিন)</option>
         </select>
-        <p class="muted small" id="kindNote">সম্পূর্ণ ডিজাইন ফাইল (DXF, SVG বা STL) আপনার ব্যক্তিগত সংরক্ষণ হিসেবে রাখা হবে। ছবি আপলোড করা যাবে না।</p>
-        <label class="field" for="category">ক্যাটাগরি (ডিজাইন ফাইলের জন্য)</label>
+        <p class="muted small" id="kindNote" data-i18n="upload.design.note">সম্পূর্ণ ডিজাইন ফাইল (DXF, SVG বা STL) আপনার ব্যক্তিগত সংরক্ষণ হিসেবে রাখা হবে। ছবি আপলোড করা যাবে না।</p>
+        <label class="field" for="category" data-i18n="upload.category">ক্যাটাগরি (ডিজাইন ফাইলের জন্য)</label>
         <select class="field" id="category">
-          <option value="khat">খাট</option>
-          <option value="almari">আলমারি</option>
-          <option value="dressing">ড্রেসিং টেবিল</option>
-          <option value="kabinet">ক্যাবিনেট</option>
-          <option value="karniss">কার্নিশ</option>
-          <option value="showcase">শোকেস</option>
-          <option value="wordoff">ওয়ার্ডরোব</option>
+          <option value="khat" data-i18n="cat.khat">খাট</option>
+          <option value="almari" data-i18n="cat.almari">আলমারি</option>
+          <option value="dressing" data-i18n="cat.dressing">ড্রেসিং টেবিল</option>
+          <option value="kabinet" data-i18n="cat.kabinet">ক্যাবিনেট</option>
+          <option value="karniss" data-i18n="cat.karniss">কার্নিশ</option>
+          <option value="showcase" data-i18n="cat.showcase">শোকেস</option>
+          <option value="wordoff" data-i18n="cat.wordoff">ওয়ার্ডরোব</option>
         </select>
-        <label class="field" for="file">ফাইল</label>
+        <label class="field" for="file" data-i18n="upload.file">ফাইল</label>
         <input class="field" id="file" type="file" required>
-        <p class="muted small" id="sizeNote">সর্বোচ্চ ২৫ MB (ডিজাইন ফাইল)। অ্যাডমিনের জন্য সর্বোচ্চ ২০০ MB।</p>
-        <div class="btn-row"><button class="btn" type="submit" id="uploadBtn">আপলোড করুন</button></div>
+        <p class="muted small" id="sizeNote" data-i18n="upload.size.admin">সর্বোচ্চ ২৫ MB (ডিজাইন ফাইল)। অ্যাডমিনের জন্য সর্বোচ্চ ২০০ MB।</p>
+        <div class="btn-row"><button class="btn" type="submit" id="uploadBtn" data-i18n="upload.btn">আপলোড করুন</button></div>
         <p class="msg" id="uploadMsg"></p>
       </form>
     </section>
 
     <section class="admin-section" id="mineSection" hidden>
-      <h2>আমার আপলোড করা ফাইল</h2>
+      <h2 data-i18n="upload.mine.title">আমার আপলোড করা ফাইল</h2>
       <div class="list" id="mineList"></div>
-      <p class="muted" id="mineEmpty" hidden>এখনো কোনো ফাইল আপলোড করা হয়নি।</p>
+      <p class="muted" id="mineEmpty" hidden data-i18n="mine.empty">এখনো কোনো ফাইল আপলোড করা হয়নি।</p>
     </section>
   </main>
 
@@ -71,10 +71,10 @@
     <div class="wrap cols">
       <div>
         <strong>SR CNC EXPERT</strong><br>
-        <span>সব ডিজাইন মালিকের নিজস্ব। একক অজানা ফাইলের মাপ যাচাই না করে CNC মেশিনে চালাবেন না।</span>
+        <span data-i18n="footer.note">সব ডিজাইন মালিকের নিজস্ব। একক অজানা ফাইলের মাপ যাচাই না করে CNC মেশিনে চালাবেন না।</span>
       </div>
       <div>
-        <span>Phase 4 — ড্যাশবোর্ড, আপলোড ও অ্যাডমিন প্যানেল</span><br>
+        <span data-i18n="footer.phase">Phase 5 — সম্পূর্ণ সংস্করণ</span><br>
         <span class="small">PRECISION • CREATIVITY • INNOVATION</span>
       </div>
     </div>
@@ -82,7 +82,6 @@
 
   <script src="/js/i18n.js"></script>
   <script src="/js/auth.js"></script>
-  <script src="/js/auth-i18n-fix.js"></script>
   <script src="/js/upload.js"></script>
 </body>
 </html>

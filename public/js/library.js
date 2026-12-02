@@ -5,6 +5,9 @@
 // New: ?category=almari in the URL pre-selects that category.
 (function () {
   'use strict';
+
+  // This page owns the language toggle (see /js/auth.js).
+  window.SR_LANG_TOGGLE_OWNED = true;
   let allDesigns = [];
   let categories = [];
   let activeCategory = '';

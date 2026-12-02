@@ -1,7 +1,10 @@
-// SR CNC EXPERT — Phase 2 auth client.
-// Standalone: login.html loads ONLY this file (not js/i18n.js), so all auth
-// strings live in the STRINGS object below — a later phase consolidates
-// i18n. Bengali first, English toggle, same pattern as the library pages.
+// SR CNC EXPERT — Phase 2 auth client (Phase 5: i18n consolidated).
+// All auth strings live in public/js/i18n.js (window.SR_I18N) — this file
+// has NO string table of its own. T() reads the full table through
+// window.SR_T() and falls back to the raw key only if i18n.js failed to
+// load; applyLang() delegates to window.SR_SET_LANG() so it can never
+// clobber other pages' strings (the Phase 4 auth-i18n-fix.js workaround
+// is deleted — this fix replaces it).
 //
 // Responsibilities:
 //  - API client: register / login / me / logout / first-password.
@@ -10,122 +13,35 @@
 //    token exists, fetch /api/auth/me and inject a login/profile element
 //    into .topbar showing the display name + 👑 Admin badge when isAdmin.
 //    Pure DOM injection — no edits to index.html / design.html.
-//    NOTE (Phase 2 limitation): index.html and design.html do not yet load
-//    this script (those files are owned by Phase 1 and were off-limits), so
-//    the badge currently appears only on pages that include auth.js
-//    (login.html). Adding `<script src="/js/auth.js">` to the other pages
-//    is a one-line follow-up for the next phase.
 //  - Login page wiring (tabs, forms, first-password form, language toggle).
 // No secret, PIN or password is ever logged or stored anywhere except the
 // session token in localStorage.
 
 'use strict';
 
-/* All auth strings — Bengali first. */
-var STRINGS = {
-  bn: {
-    'lang.toggle': 'English',
-    'nav.home': 'হোম',
-    'nav.library': 'ডিজাইন লাইব্রেরি',
-    'auth.title': 'সাইন ইন / অ্যাকাউন্ট',
-    'auth.sub': 'ডিজাইন সংরক্ষণ, প্রজেক্ট ও অ্যাডমিন কাজের জন্য সাইন ইন করুন।',
-    'auth.tab.signin': 'সাইন ইন',
-    'auth.tab.signup': 'অ্যাকাউন্ট খুলুন',
-    'auth.identifier': 'ইউজারনেম বা জিমেইল',
-    'auth.identifier.ph': 'যেমন: srlimonsharif বা soriflimon6@gmail.com',
-    'auth.password': 'পাসওয়ার্ড',
-    'auth.password.ph': 'পাসওয়ার্ড দিন',
-    'auth.name': 'নাম',
-    'auth.name.ph': 'আপনার নাম',
-    'auth.username': 'ইউজারনেম',
-    'auth.username.ph': 'যেমন: rahim123 (@ ব্যবহার করা যাবে না)',
-    'auth.email': 'জিমেইল (ঐচ্ছিক)',
-    'auth.email.ph': 'যেমন: rahim@gmail.com',
-    'auth.phone': 'ফোন (ঐচ্ছিক)',
-    'auth.phone.ph': 'যেমন: 01700000000',
-    'auth.new.password': 'নতুন পাসওয়ার্ড',
-    'auth.new.password.ph': 'কমপক্ষে ৬ অক্ষর',
-    'auth.signin.btn': 'সাইন ইন করুন',
-    'auth.signup.btn': 'অ্যাকাউন্ট খুলুন',
-    'auth.signing.in': 'সাইন ইন হচ্ছে…',
-    'auth.signing.up': 'অ্যাকাউন্ট খোলা হচ্ছে…',
-    'auth.signed.in.as': 'সাইন ইন করা আছে',
-    'auth.sign.out': 'সাইন আউট',
-    'auth.sign.in.link': 'সাইন ইন',
-    'auth.admin.badge': '👑 Admin',
-    'auth.firstpw.link': 'প্রথমবার পাসওয়ার্ড সেট করুন',
-    'auth.firstpw.title': 'প্রথমবার পাসওয়ার্ড সেট করুন',
-    'auth.firstpw.note': 'যে অ্যাকাউন্টে এখনো পাসওয়ার্ড সেট করা হয়নি, সেটির জন্য অ্যাডমিন পিন দিয়ে নতুন পাসওয়ার্ড সেট করুন।',
-    'auth.pin': 'অ্যাডমিন পিন (৬ সংখ্যা)',
-    'auth.pin.ph': '৬ সংখ্যার পিন',
-    'auth.firstpw.btn': 'পাসওয়ার্ড সেট করুন',
-    'auth.firstpw.setting': 'পাসওয়ার্ড সেট হচ্ছে…',
-    'auth.firstpw.done': 'পাসওয়ার্ড সেট হয়েছে — এখন সাইন ইন করুন।',
-    'auth.signup.done': 'অ্যাকাউন্ট খোলা হয়েছে — এখন সাইন ইন করুন।',
-    'auth.back.library': '← লাইব্রেরিতে ফিরুন',
-    'auth.error.network': 'ইন্টারনেট সংযোগে সমস্যা — আবার চেষ্টা করুন।',
-  },
-  en: {
-    'lang.toggle': 'বাংলা',
-    'nav.home': 'Home',
-    'nav.library': 'Design Library',
-    'auth.title': 'Sign In / Account',
-    'auth.sub': 'Sign in to save designs, projects and Admin work.',
-    'auth.tab.signin': 'Sign In',
-    'auth.tab.signup': 'Create Account',
-    'auth.identifier': 'Username or Gmail',
-    'auth.identifier.ph': 'e.g. srlimonsharif or soriflimon6@gmail.com',
-    'auth.password': 'Password',
-    'auth.password.ph': 'Enter your password',
-    'auth.name': 'Name',
-    'auth.name.ph': 'Your name',
-    'auth.username': 'Username',
-    'auth.username.ph': 'e.g. rahim123 (no @ allowed)',
-    'auth.email': 'Gmail (optional)',
-    'auth.email.ph': 'e.g. rahim@gmail.com',
-    'auth.phone': 'Phone (optional)',
-    'auth.phone.ph': 'e.g. 01700000000',
-    'auth.new.password': 'New password',
-    'auth.new.password.ph': 'At least 6 characters',
-    'auth.signin.btn': 'Sign In',
-    'auth.signup.btn': 'Create Account',
-    'auth.signing.in': 'Signing in…',
-    'auth.signing.up': 'Creating account…',
-    'auth.signed.in.as': 'Signed in as',
-    'auth.sign.out': 'Sign Out',
-    'auth.sign.in.link': 'Sign In',
-    'auth.admin.badge': '👑 Admin',
-    'auth.firstpw.link': 'Set your password for the first time',
-    'auth.firstpw.title': 'Set your password for the first time',
-    'auth.firstpw.note': 'For an account that has no password yet, set a new password with the Admin PIN.',
-    'auth.pin': 'Admin PIN (6 digits)',
-    'auth.pin.ph': '6-digit PIN',
-    'auth.firstpw.btn': 'Set Password',
-    'auth.firstpw.setting': 'Setting password…',
-    'auth.firstpw.done': 'Password set — now please sign in.',
-    'auth.signup.done': 'Account created — now please sign in.',
-    'auth.back.library': '← Back to library',
-    'auth.error.network': 'Connection problem — please try again.',
-  },
-};
-
 var LANG = localStorage.getItem('sr-cnc-lang') || 'bn';
 if (LANG !== 'bn' && LANG !== 'en') LANG = 'bn';
 
+// Read from the consolidated table (public/js/i18n.js). If i18n.js
+// failed to load, fall back to the raw key (login.html loads i18n.js
+// first, so this only matters on a broken load).
 function T(key) {
-  return (STRINGS[LANG] && STRINGS[LANG][key]) || STRINGS.bn[key] || key;
+  return (typeof window.SR_T === 'function') ? window.SR_T(key) : key;
 }
 
 function applyLang() {
+  if (typeof window.SR_SET_LANG === 'function') {
+    // The full table owns every [data-i18n] element — re-render from it.
+    // This is the fix for the old clobbering bug: auth.js used to rewrite
+    // all [data-i18n] from its own small table, turning e.g. the library
+    // h1 into the literal key 'home.title'.
+    window.SR_SET_LANG(LANG);
+    return;
+  }
+  // i18n.js missing: only the language attribute + toggle can be set.
   document.documentElement.lang = LANG === 'bn' ? 'bn' : 'en';
-  document.querySelectorAll('[data-i18n]').forEach(function (el) {
-    el.textContent = T(el.getAttribute('data-i18n'));
-  });
-  document.querySelectorAll('[data-i18n-ph]').forEach(function (el) {
-    el.setAttribute('placeholder', T(el.getAttribute('data-i18n-ph')));
-  });
   var toggle = document.getElementById('langToggle');
-  if (toggle) toggle.textContent = T('lang.toggle');
+  if (toggle) toggle.textContent = LANG === 'bn' ? 'English' : 'বাংলা';
   document.dispatchEvent(new CustomEvent('sr-lang-changed', { detail: { lang: LANG } }));
 }
 
@@ -396,9 +312,15 @@ function wireLoginPage() {
 document.addEventListener('DOMContentLoaded', function () {
   applyLang();
   var toggle = document.getElementById('langToggle');
-  if (toggle) {
+  // Only wire the toggle when no page script owns it: pages with their own
+  // toggle handler (home, library, design, admin, upload, projects,
+  // new-design) set window.SR_LANG_TOGGLE_OWNED at parse time, before this
+  // DOMContentLoaded handler runs. Two toggling handlers on one button
+  // double-toggle (the second reads the already-flipped language).
+  // teach.html and login.html have no page handler, so auth.js owns it.
+  if (toggle && !window.SR_LANG_TOGGLE_OWNED) {
     toggle.addEventListener('click', function () {
-      setLang(LANG === 'bn' ? 'en' : 'bn');
+      setLang((window.SR_LANG || LANG) === 'bn' ? 'en' : 'bn');
     });
   }
   wireLoginPage();

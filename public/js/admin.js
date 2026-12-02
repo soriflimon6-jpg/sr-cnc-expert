@@ -2,113 +2,59 @@
 // Requires a signed-in Admin (GET /api/auth/me); non-admins get a Bengali
 // denial and NO data is fetched. Sensitive sections need a PIN unlock
 // (POST /api/admin/pin-unlock, 30-min token in sessionStorage, sent as
-// x-admin-unlock). All strings live in the STRINGS object below (BN+EN).
+// x-admin-unlock). All strings live in /js/i18n.js (window.SR_I18N,
+// Phase 5 consolidation) — this file has no string table of its own;
+// T() reads the full table through window.SR_T().
 'use strict';
 
-/* All admin strings — Bengali first. */
-var STRINGS = {
-  bn: {
-    'lang.toggle': 'English',
-    'admin.checking': 'অ্যাডমিন যাচাই করা হচ্ছে…',
-    'admin.signin': 'অ্যাডমিন প্যানেল দেখতে সাইন ইন করুন।',
-    'admin.denied': 'দুঃখিত — এই পাতাটি শুধুমাত্র অ্যাডমিনের জন্য।',
-    'admin.unlocked': 'আনলক করা আছে — সংবেদনশীল অংশ খোলা।',
-    'admin.unlock.need': 'সংবেদনশীল অংশ দেখতে পিন দিয়ে আনলক করুন।',
-    'admin.unlocking': 'আনলক হচ্ছে…',
-    'admin.unlock.done': 'আনলক হয়েছে।',
-    'admin.unlock.btn': 'আনলক করুন',
-    'admin.publish.btn': 'প্রকাশ করুন',
-    'admin.published': 'প্রকাশ করা হয়েছে।',
-    'admin.unpublish.btn': 'প্রাইভেট করুন',
-    'admin.decide.approve': 'অনুমোদন করুন',
-    'admin.decide.reject': 'বাতিল করুন',
-    'admin.decided': 'সিদ্ধান্ত নেওয়া হয়েছে।',
-    'admin.teach.tried': 'চেষ্টা করেছি',
-    'admin.teach.learned': 'শেখা হয়েছে',
-    'admin.teach.advanced': 'এগিয়ে নেওয়া হয়েছে।',
-    'admin.settings.saved': 'সেটিংস সংরক্ষিত হয়েছে।',
-    'admin.settings.save': 'সংরক্ষণ করুন',
-    'admin.gmail.added': 'অ্যাডমিন জিমেইল যোগ করা হয়েছে।',
-    'admin.gmail.add': 'অ্যাডমিন যোগ করুন',
-    'admin.gmail.remove': 'সরান',
-    'admin.gmail.removed': 'অ্যাডমিন জিমেইল সরানো হয়েছে।',
-    'admin.backup.export': 'ব্যাকআপ ডাউনলোড (JSON)',
-    'admin.backup.downloaded': 'ব্যাকআপ ডাউনলোড হয়েছে।',
-    'admin.backup.restoring': 'পুনরুদ্ধার হচ্ছে…',
-    'admin.backup.restored': 'পুনরুদ্ধার সম্পন্ন হয়েছে।',
-    'admin.backup.restore': 'পুনরুদ্ধার করুন',
-    'admin.pin.saved': 'পিন সংরক্ষিত হয়েছে।',
-    'admin.pin.save': 'পিন সংরক্ষণ করুন',
-    'admin.error.network': 'ইন্টারনেট সংযোগে সমস্যা — আবার চেষ্টা করুন।',
-    'admin.empty.queue': 'পাবলিশের অপেক্ষায় কোনো ডিজাইন নেই।',
-    'admin.empty.requests': 'কোনো অনুরোধ নেই।',
-    'admin.empty.learned': 'এখনো কিছু শেখা হয়নি।',
-    'admin.empty.teaching': 'শেখার কোনো উপাদান নেই।',
-    'admin.empty.activity': 'এখনো কোনো কাজের রেকর্ড নেই।',
-    'admin.private': 'প্রাইভেট',
-    'admin.public': 'পাবলিক',
-    'admin.pending': 'অপেক্ষায়',
-    'admin.approved': 'অনুমোদিত',
-    'admin.rejected': 'বাতিল',
-  },
-  en: {
-    'lang.toggle': 'বাংলা',
-    'admin.checking': 'Checking Admin…',
-    'admin.signin': 'Sign in to see the Admin panel.',
-    'admin.denied': 'Sorry — this page is for the Admin only.',
-    'admin.unlocked': 'Unlocked — sensitive sections are open.',
-    'admin.unlock.need': 'Unlock with your PIN to see the sensitive sections.',
-    'admin.unlocking': 'Unlocking…',
-    'admin.unlock.done': 'Unlocked.',
-    'admin.unlock.btn': 'Unlock',
-    'admin.publish.btn': 'Publish',
-    'admin.published': 'Published.',
-    'admin.unpublish.btn': 'Make private',
-    'admin.decide.approve': 'Approve',
-    'admin.decide.reject': 'Reject',
-    'admin.decided': 'Decision recorded.',
-    'admin.teach.tried': 'Tried it',
-    'admin.teach.learned': 'Learned',
-    'admin.teach.advanced': 'Advanced.',
-    'admin.settings.saved': 'Settings saved.',
-    'admin.settings.save': 'Save',
-    'admin.gmail.added': 'Admin Gmail added.',
-    'admin.gmail.add': 'Add Admin',
-    'admin.gmail.remove': 'Remove',
-    'admin.gmail.removed': 'Admin Gmail removed.',
-    'admin.backup.export': 'Download backup (JSON)',
-    'admin.backup.downloaded': 'Backup downloaded.',
-    'admin.backup.restoring': 'Restoring…',
-    'admin.backup.restored': 'Restore complete.',
-    'admin.backup.restore': 'Restore',
-    'admin.pin.saved': 'PIN saved.',
-    'admin.pin.save': 'Save PIN',
-    'admin.error.network': 'Connection problem — please try again.',
-    'admin.empty.queue': 'No designs waiting to be published.',
-    'admin.empty.requests': 'No requests.',
-    'admin.empty.learned': 'Nothing learned yet.',
-    'admin.empty.teaching': 'No teaching materials.',
-    'admin.empty.activity': 'No activity records yet.',
-    'admin.private': 'Private',
-    'admin.public': 'Public',
-    'admin.pending': 'Pending',
-    'admin.approved': 'Approved',
-    'admin.rejected': 'Rejected',
-  },
-};
+// This page owns the language toggle (see /js/auth.js).
+window.SR_LANG_TOGGLE_OWNED = true;
 
-var LANG = localStorage.getItem('sr-cnc-lang') || 'bn';
-if (LANG !== 'bn' && LANG !== 'en') LANG = 'bn';
+var ADMIN_LANG = window.SR_LANG || localStorage.getItem('sr-cnc-lang') || 'bn';
+if (ADMIN_LANG !== 'bn' && ADMIN_LANG !== 'en') ADMIN_LANG = 'bn';
+// Read from the consolidated table (public/js/i18n.js).
 function T(key) {
-  return (STRINGS[LANG] && STRINGS[LANG][key]) || STRINGS.bn[key] || key;
+  return (typeof window.SR_T === 'function') ? window.SR_T(key) : key;
 }
+// Language toggle: re-render the dynamic lists in the new language
+// (static labels are re-rendered by SR_SET_LANG itself).
+document.addEventListener('sr-lang-changed', function () {
+  ADMIN_LANG = window.SR_LANG || ADMIN_LANG;
+  if (currentUser !== 'unknown') renderGate();
+  if (dashboard && !dashboard.hidden) loadDashboard();
+});
 function fmtNum(n) {
-  return LANG === 'bn' ? String(n).replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'[+d]; }) : String(n);
+  return ADMIN_LANG === 'bn' ? String(n).replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'[+d]; }) : String(n);
 }
 
 var UNLOCK_KEY = 'sr-cnc-unlock';
 var unlockToken = null;
 try { unlockToken = sessionStorage.getItem(UNLOCK_KEY); } catch (e) { unlockToken = null; }
+
+// Who is viewing the page: 'unknown' until init() resolves /api/auth/me,
+// then the user object or null (guest). renderGate() owns the gate/denied
+// area — it is dynamic content, so it must NOT carry data-i18n (SR_SET_LANG
+// would wipe it on every render).
+var currentUser = 'unknown';
+
+function renderGate() {
+  if (!currentUser) {
+    gateNote.innerHTML = '';
+    var a = document.createElement('a');
+    a.href = '/login.html';
+    a.textContent = T('admin.signin');
+    gateNote.appendChild(a);
+    gateNote.hidden = false;
+    return;
+  }
+  if (!currentUser.isAdmin) {
+    gateNote.hidden = true;
+    deniedEl.hidden = false;
+    return;
+  }
+  gateNote.hidden = true;
+  pinSection.hidden = false;
+}
 
 var gateNote = document.getElementById('gateNote');
 var deniedEl = document.getElementById('denied');
@@ -196,7 +142,7 @@ async function publishDesign(id, btn) {
 
 function queueItem(d, learnedFrom) {
   var div = el('div', 'item');
-  var name = (LANG === 'bn' ? (d.name_bn || d.nameBn) : (d.name_en || d.nameEn)) || d.id;
+  var name = (ADMIN_LANG === 'bn' ? (d.name_bn || d.nameBn) : (d.name_en || d.nameEn)) || d.id;
   var w = d.bounds ? Math.round(d.bounds[2] - d.bounds[0]) : null;
   var h = d.bounds ? Math.round(d.bounds[3] - d.bounds[1]) : null;
   div.appendChild(el('h3', null, name));
@@ -269,7 +215,7 @@ async function loadLearned() {
     }
     learned.forEach(function (l) {
       var div = el('div', 'item');
-      var name = (LANG === 'bn' ? l.nameBn : l.nameEn) || l.designId;
+      var name = (ADMIN_LANG === 'bn' ? l.nameBn : l.nameEn) || l.designId;
       var r = l.ratios || {};
       div.appendChild(el('h3', null, name));
       div.appendChild(el('p', 'meta',
@@ -415,7 +361,7 @@ async function loadRequests() {
     empty.hidden = reqs.length > 0;
     reqs.forEach(function (r) {
       var div = el('div', 'item');
-      div.appendChild(el('h3', null, (r.userName || r.username || '') + ' — ' + T('admin.' + r.status));
+      div.appendChild(el('h3', null, (r.userName || r.username || '') + ' — ' + T('admin.' + r.status)));
       div.appendChild(el('p', 'meta', (r.reason || '') + ' • ' + (r.createdAt || '')));
       if (r.status === 'pending') {
         var row = el('div', 'btn-row');
@@ -664,8 +610,8 @@ document.getElementById('langToggle').addEventListener('click', function () {
   window.SR_SET_LANG(window.SR_LANG === 'bn' ? 'en' : 'bn');
   document.getElementById('langToggle').textContent = window.SR_T('lang.toggle');
 });
-document.documentElement.lang = LANG === 'bn' ? 'bn' : 'en';
-window.SR_SET_LANG(LANG);
+document.documentElement.lang = ADMIN_LANG === 'bn' ? 'bn' : 'en';
+window.SR_SET_LANG(ADMIN_LANG);
 document.getElementById('langToggle').textContent = window.SR_T('lang.toggle');
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js').catch(function () { /* best-effort */ });
@@ -680,21 +626,10 @@ setUnlockToken(unlockToken);
   } catch (e) {
     user = null;
   }
-  if (!user) {
-    gateNote.innerHTML = '';
-    var a = document.createElement('a');
-    a.href = '/login.html';
-    a.textContent = T('admin.signin');
-    gateNote.appendChild(a);
-    return;
-  }
-  if (!user.isAdmin) {
-    gateNote.hidden = true;
-    deniedEl.hidden = false;
-    return; // No data is fetched for non-admins.
-  }
-  gateNote.hidden = true;
-  pinSection.hidden = false;
+  currentUser = user;
+  renderGate();
+  if (!user) return;
+  if (!user.isAdmin) return; // No data is fetched for non-admins.
   var ok = false;
   try {
     ok = await tryUnlockedLoad();
