@@ -9,6 +9,7 @@ import {
   readJsonBody,
   recordSensitiveFailure,
   sensitiveRateLimitResponse,
+  validatePassword,
 } from '../../../src/lib/auth';
 
 // POST /api/auth/first-password
@@ -19,13 +20,17 @@ import {
 //   - unknown identifier        -> 404 'এই জিমেইল/ইউজারনেমে কোনো অ্যাকাউন্ট পাওয়া যায়নি।'
 //   - account already has one   -> 400 'এই অ্যাকাউন্টে ইতিমধ্যে পাসওয়ার্ড সেট করা আছে — সাইন ইন করুন।'
 //   - no PIN set yet            -> 400 'অ্যাডমিন পিন এখনো সেট করা হয়নি।'
+//                                 (counts toward the rate limit, like every
+//                                 other failure path — audit fix #9)
 //   - wrong PIN                 -> 401 'ভুল অ্যাডমিন পিন।' (counts toward the rate limit)
+//   - weak new password         -> 400 (min 8 chars, not common, not equal
+//                                 to the username/email local part)
 // Success -> { ok: true }; the user then signs in normally.
-// On a fresh system no passwordless account exists unless one is created
-// passwordless in tests — the endpoint is implemented and tested locally
-// with such a test account (see the Phase 2 verification notes).
+// The pre-seeded Admin account (migrations/0004) is activated this way:
+// the owner sets the first PIN via the pin-setup bootstrap, then sets the
+// first password here with that PIN.
 export async function onRequestPost(context: EventContext<Env, any, any>): Promise<Response> {
-  const limited = sensitiveRateLimitResponse(context.request, 'first-password');
+  const limited = await sensitiveRateLimitResponse(context.env, context.request, 'first-password');
   if (limited) return limited;
 
   const body = await readJsonBody(context.request);
@@ -45,33 +50,33 @@ export async function onRequestPost(context: EventContext<Env, any, any>): Promi
   if (!isValidPin(pin)) {
     return error('PIN must be 6 digits.', 'পিন ৬ সংখ্যার হতে হবে।', 400);
   }
-  if (newPassword.length < 6) {
-    return error(
-      'Password must be at least 6 characters.',
-      'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।',
-      400,
-    );
-  }
 
   const user = await findUserByIdentifier(context.env, identifier);
   if (!user) {
-    recordSensitiveFailure(context.request, 'first-password');
+    await recordSensitiveFailure(context.env, context.request, 'first-password');
     return error(
       'No account found for this email/username.',
-      'এই জিমেইল/ইউজারনেমে কোনো অ্যাকাউント পাওয়া যায়নি।',
+      'এই জিমেইল/ইউজারনেমে কোনো অ্যাকাউন্ট পাওয়া যায়নি।',
       404,
     );
   }
   if (user.password_hash) {
-    recordSensitiveFailure(context.request, 'first-password');
+    await recordSensitiveFailure(context.env, context.request, 'first-password');
     return error(
       'A password is already set on this account. Please sign in.',
       'এই অ্যাকাউন্টে ইতিমধ্যে পাসওয়ার্ড সেট করা আছে — সাইন ইন করুন।',
       400,
     );
   }
+  const pwCheck = validatePassword(newPassword, user.username, user.email);
+  if (!pwCheck.ok) {
+    return error(pwCheck.error ?? 'Weak password.', pwCheck.errorBn ?? 'পাসওয়ার্ড দুর্বল।', 400);
+  }
   const pinHash = await getSetting(context.env, 'admin_pin_hash');
   if (!pinHash) {
+    // No PIN set yet — recorded as a failure like the wrong-PIN path, so
+    // this branch cannot be probed without limit.
+    await recordSensitiveFailure(context.env, context.request, 'first-password');
     return error(
       'Admin PIN is not set yet.',
       'অ্যাডমিন পিন এখনো সেট করা হয়নি — অ্যাডমিনকে প্রথমে পিন সেট করতে হবে।',
@@ -80,11 +85,11 @@ export async function onRequestPost(context: EventContext<Env, any, any>): Promi
   }
   const pinOk = await verifyPin(pin, pinHash);
   if (!pinOk) {
-    recordSensitiveFailure(context.request, 'first-password');
+    await recordSensitiveFailure(context.env, context.request, 'first-password');
     return error('Wrong Admin PIN.', 'ভুল অ্যাডমিন পিন।', 401);
   }
 
-  clearSensitiveFailures(context.request, 'first-password');
+  await clearSensitiveFailures(context.env, context.request, 'first-password');
   const passwordHash = await hashPassword(newPassword);
   const result = await context.env.DB.prepare(
     `UPDATE users SET password_hash = ?, updated_at = datetime('now')

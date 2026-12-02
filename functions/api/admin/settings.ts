@@ -24,6 +24,10 @@ import {
 //   Allowlist changes apply to future registrations/logins immediately;
 //   the is_admin flag on existing users is synced for the affected
 //   identities as described above; other users' flags are left untouched.
+//   STALE-ADMIN FIX (audit #6): replacing the primary email/username also
+//   REVOKES is_admin=0 from the previous holder — unless that account is
+//   still on the allowlist via its other field (email or username) or in
+//   adminGmails — so a change can never silently leave two Admins.
 export async function onRequestGet(context: EventContext<Env, any, any>): Promise<Response> {
   const checked = await requireAdminUnlocked(context.env, context.request);
   if ('response' in checked) return checked.response;
@@ -56,12 +60,60 @@ export async function onRequestPost(context: EventContext<Env, any, any>): Promi
     return EMAIL_RE.test(value) ? value : '';
   };
 
+  /** True when this account is still an Admin under the FINAL allowlist. */
+  const stillAllowlisted = (
+    finalEmails: string[],
+    finalUsernames: string[],
+    userEmail: string | null,
+    userUsername: string | null,
+  ): boolean =>
+    (userEmail !== null && finalEmails.includes(userEmail.toLowerCase())) ||
+    (userUsername !== null && finalUsernames.includes(userUsername.toLowerCase()));
+
+  /** Revoke Admin from the account holding `email`, unless still allowlisted. */
+  const revokeEmailHolderIfStale = async (
+    finalEmails: string[],
+    finalUsernames: string[],
+    email: string,
+  ): Promise<void> => {
+    const holder = await env.DB.prepare('SELECT email, username FROM users WHERE lower(email) = ?')
+      .bind(email)
+      .first<{ email: string | null; username: string | null }>();
+    if (!holder) return;
+    if (stillAllowlisted(finalEmails, finalUsernames, holder.email, holder.username)) return;
+    await env.DB.prepare('UPDATE users SET is_admin = 0 WHERE lower(email) = ?')
+      .bind(email)
+      .run();
+  };
+
+  /** Revoke Admin from the account holding `username`, unless still allowlisted. */
+  const revokeUsernameHolderIfStale = async (
+    finalEmails: string[],
+    finalUsernames: string[],
+    username: string,
+  ): Promise<void> => {
+    const holder = await env.DB.prepare('SELECT email, username FROM users WHERE lower(username) = ?')
+      .bind(username)
+      .first<{ email: string | null; username: string | null }>();
+    if (!holder) return;
+    if (stillAllowlisted(finalEmails, finalUsernames, holder.email, holder.username)) return;
+    await env.DB.prepare('UPDATE users SET is_admin = 0 WHERE lower(username) = ?')
+      .bind(username)
+      .run();
+  };
+
+  // Previous primary holders, captured before any replacement, so they
+  // can be revoked after the new allowlist is saved (audit fix #6).
+  let prevEmail: string | null = null;
+  let prevUsername: string | null = null;
+
   if (body.adminEmail !== undefined) {
     const value = parseEmail(body.adminEmail);
     if (value === '') {
       return error('Invalid admin email.', 'অ্যাডমিন জিমেইল ঠিক নয়।', 400);
     }
     if (value) {
+      prevEmail = emails[0] ?? null;
       if (emails.length === 0) emails.push(value);
       else emails[0] = value;
       // The account holding the new primary Gmail is an Admin.
@@ -76,6 +128,7 @@ export async function onRequestPost(context: EventContext<Env, any, any>): Promi
     if (!value || !/^[a-z0-9_.-]{3,30}$/.test(value)) {
       return error('Invalid admin username.', 'অ্যাডমিন ইউজারনেম ঠিক নয়।', 400);
     }
+    prevUsername = usernames[0] ?? null;
     if (usernames.length === 0) usernames.push(value);
     else usernames[0] = value;
     await env.DB.prepare('UPDATE users SET is_admin = 1 WHERE lower(username) = ?')
@@ -119,15 +172,25 @@ export async function onRequestPost(context: EventContext<Env, any, any>): Promi
       const idx = emails.indexOf(value);
       if (idx >= 0) {
         emails.splice(idx, 1);
-        await env.DB.prepare('UPDATE users SET is_admin = 0 WHERE lower(email) = ?')
-          .bind(value)
-          .run();
+        // Revoke only if the holder is not still an Admin via its
+        // username (same stale-Admin guard as the primary change).
+        await revokeEmailHolderIfStale(emails, usernames, value);
       }
     }
   }
 
   await setSetting(env, 'admin_emails', emails.join(','));
   await setSetting(env, 'admin_usernames', usernames.join(','));
+
+  // Audit fix #6: the previous primary holders lose Admin — unless they
+  // are still on the final allowlist via their other field.
+  if (prevEmail && prevEmail !== (emails[0] ?? null)) {
+    await revokeEmailHolderIfStale(emails, usernames, prevEmail);
+  }
+  if (prevUsername && prevUsername !== (usernames[0] ?? null)) {
+    await revokeUsernameHolderIfStale(emails, usernames, prevUsername);
+  }
+
   return json({
     adminEmail: emails[0] ?? '',
     adminUsername: usernames[0] ?? '',

@@ -9,16 +9,30 @@ import {
   normalizeIdentifier,
   publicUser,
   readJsonBody,
+  registerRateLimitResponse,
+  validatePassword,
 } from '../../../src/lib/auth';
 
 // POST /api/auth/register
-// Body: { displayName, username, password (>= 6 chars), email?, phone?, deviceLabel? }
+// Body: { displayName, username, password (>= 8 chars, not common, not
+//   equal to the username/email local part), email?, phone?, deviceLabel? }
 // Creates the user (is_admin=1 iff the email/username matches the Admin
 // allowlist in settings), creates a per-device session, returns
 // { token, user: { id, displayName, username, email, phone, isAdmin, createdAt } }.
 // Does NOT auto-login anywhere else — the token is returned so the client can
 // store it, and the login page sends the user to Sign In with a confirmation.
+//
+// ANTI-SQUATTING (audit fix #1): the owner's Admin identity
+// (soriflimon6@gmail.com / srlimonsharif) is PRE-SEEDED passwordless by
+// migrations/0004, and registration of ANY allowlisted email/username is
+// refused with 409 — nobody can register that identity before the owner
+// and steal Admin. The 409 message points the owner at first-time
+// password setup instead. Rate limited: 10 attempts / hour / IP
+// (D1-backed; see src/lib/auth.ts registerRateLimitResponse).
 export async function onRequestPost(context: EventContext<Env, any, any>): Promise<Response> {
+  const limited = await registerRateLimitResponse(context.env, context.request);
+  if (limited) return limited;
+
   const body = await readJsonBody(context.request);
   if (!body) {
     return error('Invalid request body.', 'অনুরোধের তথ্য ঠিক নয়।', 400);
@@ -51,13 +65,6 @@ export async function onRequestPost(context: EventContext<Env, any, any>): Promi
       400,
     );
   }
-  if (password.length < 6) {
-    return error(
-      'Password must be at least 6 characters.',
-      'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।',
-      400,
-    );
-  }
   // Forgiving rule (same as login): `name@gmail` without `.com` is completed.
   const email = emailRaw ? normalizeIdentifier(emailRaw) : null;
   if (email && !EMAIL_RE.test(email)) {
@@ -69,6 +76,22 @@ export async function onRequestPost(context: EventContext<Env, any, any>): Promi
 
   const username = usernameRaw.toLowerCase();
   const { env } = context;
+
+  // Anti-squatting: an allowlisted (Admin) email/username can never be
+  // registered here — that account already exists (pre-seeded) and is
+  // activated via first-time password setup after the first PIN is set.
+  if (await isAdminIdentity(env, email, username)) {
+    return error(
+      'An account already exists for this email/username. If this is your account, set your password for the first time from the Sign In page (first-time password setup).',
+      'এই জিমেইল/ইউজারনেমে অ্যাকাউন্ট ইতিমধ্যে আছে। এটি আপনার অ্যাকাউন্ট হলে সাইন ইন পাতা থেকে প্রথমবার পাসওয়ার্ড সেট করুন।',
+      409,
+    );
+  }
+
+  const pwCheck = validatePassword(password, username, email);
+  if (!pwCheck.ok) {
+    return error(pwCheck.error ?? 'Weak password.', pwCheck.errorBn ?? 'পাসওয়ার্ড দুর্বল।', 400);
+  }
 
   const existingUsername = await env.DB.prepare('SELECT id FROM users WHERE lower(username) = ?')
     .bind(username)
@@ -93,6 +116,9 @@ export async function onRequestPost(context: EventContext<Env, any, any>): Promi
     }
   }
 
+  // Unreachable for allowlisted identities (409 above), kept as defence
+  // in depth: if the allowlist ever changes mid-request, the flag still
+  // reflects the allowlist at insert time.
   const isAdmin = await isAdminIdentity(env, email, username);
   const id = newId();
   const passwordHash = await hashPassword(password);

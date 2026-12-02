@@ -24,7 +24,8 @@
 // which is why the hash lives only in D1 and is never returned by any API.
 //
 // Sessions are opaque random tokens: 32 bytes from crypto.getRandomValues,
-// base64url-encoded (43 chars). No expiry; logout deletes only that token.
+// base64url-encoded (43 chars). Sessions expire 30 days after creation
+// (sliding, see src/lib/auth.ts); logout deletes only that token.
 
 const PBKDF2_ITERATIONS = 150_000;
 const SALT_BYTES = 16;

@@ -23,7 +23,7 @@ export async function onRequestPost(context: EventContext<Env, any, any>): Promi
   const checked = await requireAdmin(context.env, context.request);
   if ('response' in checked) return checked.response;
 
-  const limited = sensitiveRateLimitResponse(context.request, 'pin-unlock');
+  const limited = await sensitiveRateLimitResponse(context.env, context.request, 'pin-unlock');
   if (limited) return limited;
 
   const body = await readJsonBody(context.request);
@@ -45,11 +45,11 @@ export async function onRequestPost(context: EventContext<Env, any, any>): Promi
   }
   const ok = await verifyPin(pin, pinHash);
   if (!ok) {
-    recordSensitiveFailure(context.request, 'pin-unlock');
+    await recordSensitiveFailure(context.env, context.request, 'pin-unlock');
     return error('Wrong PIN.', 'ভুল পিন।', 401);
   }
 
-  clearSensitiveFailures(context.request, 'pin-unlock');
+  await clearSensitiveFailures(context.env, context.request, 'pin-unlock');
   const token = newToken();
   const expiresAt = new Date(Date.now() + 30 * 60 * 1000).toISOString();
   // Drop this admin's expired unlocks, then issue the new one.

@@ -10,7 +10,7 @@ export async function onRequestGet(context: EventContext<Env, any, any>): Promis
   if ('response' in checked) return checked.response;
 
   const { results } = await context.env.DB.prepare(
-    `SELECT id, email, username, display_name, phone, password_hash, is_admin, created_at
+    `SELECT id, email, username, display_name, phone, is_admin, created_at
      FROM users ORDER BY created_at ASC, id ASC`,
   ).all();
   const users = (results ?? []).map((row) => publicUser(row as never));
