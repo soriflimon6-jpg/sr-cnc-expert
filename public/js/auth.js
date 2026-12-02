@@ -2,7 +2,7 @@
 // All auth strings live in public/js/i18n.js (window.SR_I18N) — this file
 // has NO string table of its own. T() reads the full table through
 // window.SR_T() and falls back to the raw key only if i18n.js failed to
-// load; applyLang() delegates to window.SR_SET_LANG() so it can never
+// load; applyAuthLang() delegates to window.SR_SET_LANG() so it can never
 // clobber other pages' strings (the Phase 4 auth-i18n-fix.js workaround
 // is deleted — this fix replaces it).
 //
@@ -19,8 +19,8 @@
 
 'use strict';
 
-var LANG = localStorage.getItem('sr-cnc-lang') || 'bn';
-if (LANG !== 'bn' && LANG !== 'en') LANG = 'bn';
+var LANG = localStorage.getItem('sr-cnc-lang') || 'en';
+if (LANG !== 'bn' && LANG !== 'en') LANG = 'en';
 
 // Read from the consolidated table (public/js/i18n.js). If i18n.js
 // failed to load, fall back to the raw key (login.html loads i18n.js
@@ -29,7 +29,7 @@ function T(key) {
   return (typeof window.SR_T === 'function') ? window.SR_T(key) : key;
 }
 
-function applyLang() {
+function applyAuthLang() {
   if (typeof window.SR_SET_LANG === 'function') {
     // The full table owns every [data-i18n] element — re-render from it.
     // This is the fix for the old clobbering bug: auth.js used to rewrite
@@ -38,6 +38,18 @@ function applyLang() {
     window.SR_SET_LANG(LANG);
     return;
   }
+  // i18n.js not ready yet (its script can lag behind this handler when
+  // scripts load out of order): poll briefly for it and apply the
+  // language as soon as it lands. In a real browser parser-blocking
+  // scripts make this a non-issue; the poll is defence in depth for
+  // any loader that delivers scripts out of order.
+  var tries = 0;
+  var timer = setInterval(function () {
+    if (typeof window.SR_SET_LANG === 'function' || ++tries >= 15) {
+      clearInterval(timer);
+      if (typeof window.SR_SET_LANG === 'function') window.SR_SET_LANG(LANG);
+    }
+  }, 200);
   // i18n.js missing: only the language attribute + toggle can be set.
   document.documentElement.lang = LANG === 'bn' ? 'bn' : 'en';
   var toggle = document.getElementById('langToggle');
@@ -48,7 +60,7 @@ function applyLang() {
 function setLang(lang) {
   LANG = lang === 'en' ? 'en' : 'bn';
   localStorage.setItem('sr-cnc-lang', LANG);
-  applyLang();
+  applyAuthLang();
   injectHeaderAuth(); // re-render the injected header element in the new language
 }
 
@@ -138,6 +150,56 @@ var Auth = {
 window.SR_AUTH = Auth;
 
 /* ------------------------------------------------------------------ */
+/* Google sign-in                                                      */
+/* ------------------------------------------------------------------ */
+
+// Token handoff after a Google sign-in: the callback endpoint sets a
+// short-lived cookie (sr-cnc-google-token) with the new session token.
+// Move it into localStorage — the app's normal session store — and
+// delete the cookie immediately, so the token never lingers in a cookie.
+function claimGoogleToken() {
+  try {
+    var m = /(?:^|; )sr-cnc-google-token=([^;]*)/.exec(document.cookie || '');
+    if (!m) return;
+    var token = decodeURIComponent(m[1]);
+    document.cookie = 'sr-cnc-google-token=; Path=/; Max-Age=0; SameSite=Lax';
+    if (token) Auth.setToken(token);
+  } catch (e) { /* storage/cookie unavailable — session stays unset */ }
+}
+
+// Start Google sign-in: probe /api/auth/google first so that, when Google
+// login is not configured yet, the user sees a clear message instead of
+// a raw 501 page. When configured the endpoint redirects to Google's
+// account chooser — navigate there so the browser follows the redirect.
+function startGoogleLogin(msgEl) {
+  function showMsg(text) {
+    if (!msgEl) return;
+    msgEl.textContent = text || '';
+    // Home uses .msg/.msg.err, login uses .auth-msg/.auth-msg.error —
+    // keep the element's own base class and use its error suffix.
+    var base = (msgEl.className || 'msg').split(' ')[0] || 'msg';
+    var err = base === 'msg' ? 'err' : 'error';
+    msgEl.className = text ? base + ' ' + err : base;
+  }
+  showMsg('');
+  fetch('/api/auth/google', { redirect: 'manual' }).then(function (res) {
+    if (res.status === 501) {
+      return res.json().catch(function () { return null; }).then(function (data) {
+        showMsg((data && (data.error_bn || data.error)) || T('landing.google.notsetup'));
+      });
+    }
+    // 302 (or an opaque redirect): the endpoint is configured — navigate
+    // so the browser follows the redirect to Google's account chooser.
+    window.location.href = '/api/auth/google';
+  }).catch(function () {
+    // Probe failed (offline?): navigate anyway; the server answers
+    // with the 501 message or the redirect to Google.
+    window.location.href = '/api/auth/google';
+  });
+}
+window.SR_GOOGLE_LOGIN = startGoogleLogin;
+
+/* ------------------------------------------------------------------ */
 /* Header auth-state injection (pure DOM — no edits to other pages)    */
 /* ------------------------------------------------------------------ */
 
@@ -153,6 +215,10 @@ async function injectHeaderAuth() {
 
   var user = await Auth.me();
   if (!user) {
+    // Landing page (body.no-guest-nav): NO nav row before login — the
+    // header is logo + wordmark + online badge only. The sign-in link is
+    // not injected here; login is reached from the landing buttons.
+    if (document.body && document.body.classList.contains('no-guest-nav')) return;
     var a = document.createElement('a');
     a.className = 'nav-link';
     a.href = '/login.html';
@@ -173,6 +239,16 @@ async function injectHeaderAuth() {
       badge.className = 'sr-admin-badge';
       badge.textContent = T('auth.admin.badge');
       wrap.appendChild(badge);
+      // Admin entrance (Admins only — never for guests or normal users):
+      // the audit found no Admin entrance link anywhere, so an Admin had
+      // to type /admin.html directly. Shown only when the validated
+      // session's user is an Admin.
+      var adminLink = document.createElement('a');
+      adminLink.className = 'nav-link sr-admin-link';
+      adminLink.href = '/admin.html';
+      adminLink.setAttribute('data-i18n', 'nav.admin');
+      adminLink.textContent = T('nav.admin');
+      wrap.appendChild(adminLink);
     }
     var out = document.createElement('button');
     out.type = 'button';
@@ -181,6 +257,7 @@ async function injectHeaderAuth() {
     out.textContent = T('auth.sign.out');
     out.addEventListener('click', async function () {
       await Auth.logout();
+      document.dispatchEvent(new CustomEvent('sr-auth-changed'));
       injectHeaderAuth();
       if (window.location.pathname === '/login.html') window.location.reload();
     });
@@ -225,6 +302,17 @@ function wireLoginPage() {
   }
   signinTab.addEventListener('click', function () { showTab('signin'); });
   signupTab.addEventListener('click', function () { showTab('signup'); });
+
+  // Deep link from the guest landing: /login.html?tab=signup|signin.
+  var tabParam = new URLSearchParams(window.location.search).get('tab');
+  if (tabParam === 'signup' || tabParam === 'signin') showTab(tabParam);
+
+  // Google sign-in button (same flow as the guest landing button).
+  var googleBtn = document.getElementById('googleLoginBtn');
+  var googleMsg = document.getElementById('googleLoginMsg');
+  if (googleBtn) {
+    googleBtn.addEventListener('click', function () { startGoogleLogin(googleMsg); });
+  }
 
   signinForm.addEventListener('submit', async function (ev) {
     ev.preventDefault();
@@ -309,14 +397,15 @@ function wireLoginPage() {
   });
 }
 
-document.addEventListener('DOMContentLoaded', function () {
-  applyLang();
+function initAuth() {
+  applyAuthLang();
+  claimGoogleToken(); // Google callback handoff, before the header renders
   var toggle = document.getElementById('langToggle');
   // Only wire the toggle when no page script owns it: pages with their own
   // toggle handler (home, library, design, admin, upload, projects,
   // new-design) set window.SR_LANG_TOGGLE_OWNED at parse time, before this
-  // DOMContentLoaded handler runs. Two toggling handlers on one button
-  // double-toggle (the second reads the already-flipped language).
+  // handler runs. Two toggling handlers on one button double-toggle
+  // (the second reads the already-flipped language).
   // teach.html and login.html have no page handler, so auth.js owns it.
   if (toggle && !window.SR_LANG_TOGGLE_OWNED) {
     toggle.addEventListener('click', function () {
@@ -325,4 +414,15 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   wireLoginPage();
   injectHeaderAuth();
-});
+}
+
+// Normally this script runs while the document is still parsing, so
+// DOMContentLoaded fires after it. But scripts can also arrive late
+// (async loading): if parsing is already done, run the init now instead
+// of waiting for an event that already fired — otherwise the header and
+// the language render never happen.
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initAuth);
+} else {
+  initAuth();
+}

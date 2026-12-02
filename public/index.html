@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SR CNC EXPERT — হোম</title>
+  <title>SR CNC EXPERT — Home</title>
   <meta name="description" content="SR CNC EXPERT — AI-Powered Furniture Design & CNC Engineering. Public design library with real CAD export.">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" type="image/png" href="/assets/brand/favicon.png">
   <meta name="theme-color" content="#111B2B">
   <link rel="stylesheet" href="/css/app.css">
 </head>
-<body>
+<body class="no-guest-nav">
   <header class="topbar">
     <a href="/"><img class="logo" src="/assets/brand/logo-final.webp" alt="SR CNC EXPERT logo"></a>
     <div>
@@ -19,9 +19,12 @@
     </div>
     <div class="spacer"></div>
     <span class="net-status online" id="netStatus">● অনলাইন</span>
-    <a class="nav-link" href="/" data-i18n="nav.home">হোম</a>
-    <a class="nav-link" href="#about" data-i18n="nav.about">সম্পর্কে</a>
-    <button class="lang-toggle" id="langToggle" type="button">English</button>
+    <!-- Nav row (হোম / সম্পর্কে / সাইন ইন / English) is hidden before
+         login — it appears only after entering (signed in). Before login
+         the header is ONLY logo + wordmark + online badge. -->
+    <a class="nav-link" href="/" data-i18n="nav.home" hidden>হোম</a>
+    <a class="nav-link" href="#about" id="navAbout" data-i18n="nav.about" hidden>সম্পর্কে</a>
+    <button class="lang-toggle" id="langToggle" type="button" hidden>English</button>
   </header>
 
   <div class="offline-banner" id="offlineBanner" data-i18n="pwa.offline.banner">অফলাইনে আছেন — শুধু দেখা যাবে, ডাউনলোড/আপলোড বন্ধ</div>
@@ -33,9 +36,68 @@
   </section>
 
   <main class="wrap">
-    <h1 class="page-title">SR CNC EXPERT</h1>
-    <p class="page-sub">AI-Powered Furniture Design &amp; CNC Engineering — Founded by SR Limon Sharif</p>
+    <!-- The name below the banner — shown to guests AND signed-in users
+         alike: big gold Montserrat Bold, the clearest element on the page.
+         The subheading under it stays small and muted. -->
+    <h1 class="page-title home-title" id="homeTitle">SR CNC EXPERT</h1>
+    <p class="page-sub home-sub">AI-Powered Furniture Design &amp; CNC Engineering — Founded by SR Limon Sharif</p>
 
+    <!-- Guest landing (before login): ONLY the short intro + 3 login
+         buttons + popular designs + contact. The signed-in dashboard
+         (#signedInHome) stays hidden for guests. -->
+    <section id="guestLanding" aria-label="SR CNC EXPERT">
+      <!-- No language toggle before login, so the short description shows
+           English FIRST (the default language) with the Bengali line
+           visible as the second line. -->
+      <p class="landing-intro">
+        <span class="landing-intro-en">Real furniture designs and CNC-ready files — view and download the owner’s real designs: beds, almaries, showcases and more.</span><br>
+        <span class="landing-intro-bn">আসল ফার্নিচার ডিজাইন ও CNC-রেডি ফাইল — খাট, আলমারি, শোকেসসহ মালিকের আসল ডিজাইন দেখুন ও ডাউনলোড করুন।</span>
+      </p>
+
+      <div class="landing-auth">
+        <a class="btn" href="/login.html?tab=signup" data-i18n="landing.signup">অ্যাকাউন্ট খুলুন</a>
+        <a class="btn" href="/login.html?tab=signin" data-i18n="landing.signin">সাইন ইন করুন</a>
+        <button class="btn btn-google" id="googleLoginBtn" type="button">
+          <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303C33.654 32.657 29.223 36 24 36c-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571.001-.001.002-.001.003-.002l6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg>
+          <span data-i18n="landing.google">Google দিয়ে লগইন</span>
+        </button>
+        <p class="msg" id="googleLoginMsg" role="status" aria-live="polite"></p>
+      </div>
+
+      <section aria-label="Popular Designs">
+        <h2 class="section-title" data-i18n="landing.popular">জনপ্রিয় ডিজাইন</h2>
+        <div class="popular-grid">
+          <a class="popular-card" href="/design.html?id=khat889">
+            <img src="/previews/khat889.svg" alt="খাট ৮৮৯ — Bed 889" loading="lazy">
+            <span class="popular-name" data-name-bn="খাট ৮৮৯" data-name-en="Bed 889">খাট ৮৮৯</span>
+          </a>
+          <a class="popular-card" href="/design.html?id=khat_775">
+            <img src="/previews/khat_775.svg" alt="খাট ৭৭৫ — Bed 775" loading="lazy">
+            <span class="popular-name" data-name-bn="খাট ৭৭৫" data-name-en="Bed 775">খাট ৭৭৫</span>
+          </a>
+          <a class="popular-card" href="/design.html?id=almari150">
+            <img src="/previews/almari150.svg" alt="আলমারি ১৫০ — Almari 150" loading="lazy">
+            <span class="popular-name" data-name-bn="আলমারি ১৫০" data-name-en="Almari 150">আলমারি ১৫০</span>
+          </a>
+          <a class="popular-card" href="/design.html?id=showcase">
+            <img src="/previews/showcase.svg" alt="শোকেস — Showcase" loading="lazy">
+            <span class="popular-name" data-name-bn="শোকেস" data-name-en="Showcase">শোকেস</span>
+          </a>
+          <a class="popular-card" href="/design.html?id=kabinet80">
+            <img src="/previews/kabinet80.svg" alt="ক্যাবিনেট ৮০ — Cabinet 80" loading="lazy">
+            <span class="popular-name" data-name-bn="ক্যাবিনেট ৮০" data-name-en="Cabinet 80">ক্যাবিনেট ৮০</span>
+          </a>
+          <a class="popular-card" href="/design.html?id=dressing43">
+            <img src="/previews/dressing43.svg" alt="ড্রেসিং টেবিল ৪৩ — Dressing Table 43" loading="lazy">
+            <span class="popular-name" data-name-bn="ড্রেসিং টেবিল ৪৩" data-name-en="Dressing Table 43">ড্রেসিং টেবিল ৪৩</span>
+          </a>
+        </div>
+      </section>
+    </section>
+
+    <!-- Signed-in home: exactly what the home showed before this change
+         (5-button dashboard + contact). Hidden for guests. -->
+    <div id="signedInHome" hidden>
     <div class="notice info">
       <strong data-i18n="units.unknown">একক অজানা</strong> —
       <span data-i18n="units.note">এই ডিজাইনের আসল ফাইলে মাপের একক লেখা নেই (unitless)। তাই মাপের সংখ্যা দেওয়া হলেও সেটি মিমি নাকি ইঞ্চি — তা নিশ্চিত নয়। মেশিনে চালানোর আগে মালিকের কাছে একক জেনে নিন।</span>
@@ -89,6 +151,7 @@
       </figure>
       <p class="muted" data-i18n="about.contact">যোগাযোগ: Gmail — soriflimon6@gmail.com · ফোন — 01707067061</p>
     </section>
+    </div>
 
     <section class="contact-card" aria-label="যোগাযোগ" data-i18n-aria="a11y.contact">
       <h2 data-i18n="contact.title">যোগাযোগ করুন</h2>
@@ -101,7 +164,7 @@
     </section>
   </main>
 
-  <footer>
+  <footer id="siteFooter" hidden>
     <div class="wrap cols">
       <div>
         <strong>SR CNC EXPERT</strong><br>

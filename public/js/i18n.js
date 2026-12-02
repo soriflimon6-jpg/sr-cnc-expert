@@ -1,4 +1,4 @@
-// SR CNC EXPERT — Phase 5 strings. Bengali first, English toggle.
+// SR CNC EXPERT — Phase 5 strings. English default, Bengali toggle.
 // EVERY user-facing string in the app lives here — all pages (home,
 // library, design, login, teach, admin, upload, projects, new-design)
 // and all JS files (auth, admin, teach, home, library, upload, projects,
@@ -11,6 +11,7 @@ window.SR_I18N = {
     'nav.library': 'ডিজাইন লাইব্রেরি',
     'nav.about': 'সম্পর্কে',
     'nav.home': 'হোম',
+    'nav.admin': '👑 অ্যাডমিন',
     'lang.toggle': 'English',
     'hero.caption': 'AI-Powered Furniture Design & CNC Engineering — Founded by SR Limon Sharif',
     'home.title': 'ডিজাইন লাইব্রেরি',
@@ -33,6 +34,16 @@ window.SR_I18N = {
     'home.buttons.new.sub': 'মাপ দিয়ে বা শেখা ধাঁচে',
     'home.count.designs': 'মালিকের আসল CNC ডিজাইন — {n}টি',
     'home.count.categories': 'ক্যাটাগরি অনুযায়ী ডিজাইন দেখুন — {n}টি ক্যাটাগরি',
+    // Guest landing (before login): banner + short intro + login buttons +
+    // popular designs + contact only. Nothing else is shown to guests.
+    // (The intro is hardcoded bilingual in index.html — no language
+    // toggle exists before login, so both lines are always shown.)
+    'landing.signup': 'অ্যাকাউন্ট খুলুন',
+    'landing.signin': 'সাইন ইন করুন',
+    'landing.google': 'Google দিয়ে লগইন',
+    'landing.google.notsetup': 'Google লগইন এখনো সেটআপ করা হয়নি — সাইন ইন করুন বা অ্যাকাউন্ট খুলুন।',
+    'landing.popular': 'জনপ্রিয় ডিজাইন',
+    'landing.or': 'অথবা',
     'home.req.title': 'আপলোডের অনুমতির অনুরোধ',
     'home.req.note': 'আপলোড শুধুমাত্র অ্যাডমিন করেন। আপনি যদি আপলোডের অনুমতি চান, কারণ লিখে অনুরোধ পাঠান — অ্যাডমিন দেখে সিদ্ধান্ত নেবেন।',
     'home.req.guest': 'অনুরোধ পাঠাতে <a href="/login.html">সাইন ইন করুন</a>।',
@@ -324,6 +335,7 @@ window.SR_I18N = {
     'nav.library': 'Design Library',
     'nav.about': 'About',
     'nav.home': 'Home',
+    'nav.admin': '👑 Admin',
     'lang.toggle': 'বাংলা',
     'hero.caption': 'AI-Powered Furniture Design & CNC Engineering — Founded by SR Limon Sharif',
     'home.title': 'Design Library',
@@ -346,6 +358,16 @@ window.SR_I18N = {
     'home.buttons.new.sub': 'From measurements or a learned style',
     'home.count.designs': 'The owner’s real CNC designs — {n}',
     'home.count.categories': 'Browse designs by category — {n} categories',
+    // Guest landing (before login): banner + short intro + login buttons +
+    // popular designs + contact only. Nothing else is shown to guests.
+    // (The intro is hardcoded bilingual in index.html — no language
+    // toggle exists before login, so both lines are always shown.)
+    'landing.signup': 'Sign Up',
+    'landing.signin': 'Sign In',
+    'landing.google': 'Continue with Google',
+    'landing.google.notsetup': 'Google login is not set up yet — please sign in or create an account.',
+    'landing.popular': 'Popular Designs',
+    'landing.or': 'or',
     'home.req.title': 'Request Upload Permission',
     'home.req.note': 'Only the Admin uploads. If you want upload permission, send a request with your reason — the Admin will decide.',
     'home.req.guest': 'To send a request, <a href="/login.html">sign in</a>.',
@@ -635,19 +657,22 @@ window.SR_I18N = {
   },
 };
 
-// Current language: 'bn' default (Bengali-first), stored in localStorage.
-window.SR_LANG = localStorage.getItem('sr-cnc-lang') || 'bn';
-if (!['bn', 'en'].includes(window.SR_LANG)) window.SR_LANG = 'bn';
+// Current language: 'en' default (English is the primary language —
+// many people cannot read Bengali), stored in localStorage. The
+// Bengali/English toggle stays on every page; once a user picks Bengali
+// it stays Bengali for them.
+window.SR_LANG = localStorage.getItem('sr-cnc-lang') || 'en';
+if (!['bn', 'en'].includes(window.SR_LANG)) window.SR_LANG = 'en';
 
 window.SR_T = function (key, vars) {
-  const table = window.SR_I18N[window.SR_LANG] || window.SR_I18N.bn;
-  let s = table[key] ?? window.SR_I18N.bn[key] ?? key;
+  const table = window.SR_I18N[window.SR_LANG] || window.SR_I18N.en;
+  let s = table[key] ?? window.SR_I18N.en[key] ?? key;
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, String(v));
   return s;
 };
 
 window.SR_SET_LANG = function (lang) {
-  window.SR_LANG = ['bn', 'en'].includes(lang) ? lang : 'bn';
+  window.SR_LANG = ['bn', 'en'].includes(lang) ? lang : 'en';
   localStorage.setItem('sr-cnc-lang', window.SR_LANG);
   document.documentElement.lang = window.SR_LANG === 'bn' ? 'bn' : 'en';
   document.querySelectorAll('[data-i18n]').forEach((el) => {

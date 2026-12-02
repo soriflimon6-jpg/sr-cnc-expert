@@ -255,6 +255,45 @@ footer .cols { display: grid; gap: 16px; }
 .contact-card h2, .contact-card h3 { color: var(--gold); margin-top: 0; }
 .contact-card a { color: var(--silver); }
 .contact-card .btn-row .btn { flex: 1; min-width: 140px; }
+
+/* Guest landing (before login): short intro + login buttons + popular
+   designs. The signed-in dashboard (#signedInHome) is hidden for guests. */
+/* Home hero title — the software name. Gold Montserrat Bold, the
+   clearest element on the page (owner rule: the name is always GOLD).
+   Montserrat here is the app's own VARIABLE font (weight 100–900, see the
+   @font-face above) instantiated at 700 — NOT the file named
+   Montserrat-Bold.ttf in ~/workspace/brand/fonts/, which is actually
+   Montserrat Thin. 40px desktop / 30px mobile (brand text sizes). The
+   subheading under it (.page-sub) stays small and muted so it never
+   competes with the name. */
+.home-title {
+  font-family: 'Montserrat', 'Hind Siliguri', sans-serif;
+  font-weight: 700; font-size: 40px; line-height: 1.1;
+  color: var(--gold); margin: 12px 0 4px; text-align: center;
+}
+.home-sub { text-align: center; }
+@media (max-width: 640px) { .home-title { font-size: 30px; } }
+.landing-intro { font-size: 16px; text-align: center; margin: 20px 0 16px; color: var(--navy); }
+.landing-intro-bn { color: var(--muted); font-size: 14px; }
+.landing-auth { display: grid; gap: 10px; max-width: 420px; margin: 0 auto 8px; }
+.landing-auth .msg { text-align: center; margin-top: 2px; }
+.btn-google {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  background: var(--white); color: var(--navy); border: 1px solid var(--border);
+}
+.btn-google:hover { border-color: var(--gold); }
+.btn-google svg { flex: none; }
+.popular-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0 24px; }
+@media (min-width: 640px) { .popular-grid { grid-template-columns: 1fr 1fr 1fr; } }
+.popular-card {
+  display: block; background: var(--white); border: 1px solid var(--border);
+  border-radius: 12px; overflow: hidden; text-decoration: none;
+}
+.popular-card img {
+  display: block; width: 100%; height: auto; aspect-ratio: 4 / 3;
+  object-fit: contain; background: var(--ivory);
+}
+.popular-name { display: block; padding: 8px 10px; font-weight: 600; color: var(--navy); font-size: 15px; }
 .form-panel { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 16px 0; }
 .form-panel h2 { margin-top: 0; font-size: 22px; }
 textarea.field {

@@ -5,6 +5,12 @@ export interface Env {
   DB: D1Database;
   APP_NAME?: string;
   DEFAULT_EXTRUDE_THICKNESS?: string;
+  // Google sign-in (OAuth 2.0 client). Set ONLY via Cloudflare secrets
+  // (`wrangler secret put GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`) —
+  // never in wrangler.toml and never in git. When unset, the Google
+  // login endpoint answers 501 and the button shows a clear message.
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
 }
 
 export function json(data: unknown, status = 200, headers: Record<string, string> = {}): Response {

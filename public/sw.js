@@ -2,12 +2,12 @@
 // App shell + static previews are cached for offline viewing (view-only).
 // API responses are network-first and never cached (designs come from D1).
 // Offline: NO download, NO upload, NO sharing — view only (owner rule).
-// Cache version bumped to v7 (2026-12-03): the owner asked for his
-// ORIGINAL generated banner on every screen (mobile included, fully
-// visible) — the recomposed mobile banner is retired, so v7 drops it
-// from the cache and serves banner-final.webp everywhere. v6 had fixed
-// the Phase 1 cache staleness; v7 does the same for this banner change.
-const CACHE = 'sr-cnc-expert-v7';
+// Cache version bumped to v8 (2026-12-03): the pre-login landing redesign
+// (guest landing + gold Montserrat Bold name + English default + Google
+// login) changes index.html, app.css, i18n.js, auth.js and home.js, so
+// the old shell must not be served from cache. v7 had retired the
+// recomposed mobile banner; v8 does the same for this landing change.
+const CACHE = 'sr-cnc-expert-v8';
 const SHELL = [
   '/',
   '/index.html',

@@ -6,6 +6,7 @@
 // renders 'ডিজাইন লাইব্রেরি', never the literal key 'home.title'.
 // Usage: SMOKE_BASE=http://localhost:8788 node scripts/dom-smoke-test.mjs
 import { JSDOM } from 'jsdom';
+import { execSync } from 'node:child_process';
 
 const BASE = process.env.SMOKE_BASE || 'http://localhost:8788';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -27,25 +28,143 @@ async function loadPage(path) {
   return dom;
 }
 
-// --- Home (/) ---
+// --- Home (/) as guest: landing only, English default, gold title, no nav ---
 {
   const home = await loadPage('/');
   const doc = home.window.document;
-  const buttons = doc.querySelectorAll('.home-actions .big-btn');
-  check('HOME 5 buttons', buttons.length === 5, `${buttons.length} found`);
-  check('HOME no design grid', doc.getElementById('grid') === null && doc.querySelectorAll('.card').length === 0);
+  // Fresh load (clean localStorage) renders ENGLISH.
+  const signupBtn = [...doc.querySelectorAll('#guestLanding .landing-auth a')].find((a) => a.getAttribute('href')?.includes('tab=signup'));
+  const signinBtn = [...doc.querySelectorAll('#guestLanding .landing-auth a')].find((a) => a.getAttribute('href')?.includes('tab=signin'));
+  check('HOME guest signup button (en)', signupBtn?.textContent === 'Sign Up', signupBtn?.textContent);
+  check('HOME guest signin button (en)', signinBtn?.textContent === 'Sign In', signinBtn?.textContent);
+  check('HOME guest google button (en)', doc.getElementById('googleLoginBtn')?.textContent.includes('Continue with Google'), doc.getElementById('googleLoginBtn')?.textContent?.trim());
+  // Google button with no credentials configured: clear message, no navigation.
+  doc.getElementById('googleLoginBtn').click();
+  await sleep(800);
+  check('HOME google button shows not-set-up message', (doc.getElementById('googleLoginMsg')?.textContent || '').includes('সেটআপ করা হয়নি'), doc.getElementById('googleLoginMsg')?.textContent);
+  const intro = doc.querySelector('.landing-intro')?.textContent || '';
+  check('HOME guest intro EN first', intro.trim().startsWith('Real furniture designs'), intro.trim().slice(0, 40));
+  check('HOME guest intro has BN second line', intro.includes('আসল ফার্নিচার ডিজাইন'), 'BN line present');
+  check('HOME guest popular heading (en)', doc.querySelector('#guestLanding .section-title')?.textContent === 'Popular Designs', doc.querySelector('#guestLanding .section-title')?.textContent);
+  check('HOME guest contact heading (en)', doc.querySelector('.contact-card h2')?.textContent === 'Contact Us', doc.querySelector('.contact-card h2')?.textContent);
+  check('HOME guest landing visible', doc.getElementById('guestLanding').hidden === false);
+  check('HOME guest dashboard hidden', doc.getElementById('signedInHome').hidden === true);
+  check('HOME guest footer hidden', doc.getElementById('siteFooter').hidden === true);
+  // No nav row before login: links + toggle hidden, no injected sign-in slot.
+  check('HOME guest nav links hidden', [...doc.querySelectorAll('.topbar .nav-link')].every((a) => a.hidden === true), `${doc.querySelectorAll('.topbar .nav-link').length} nav links`);
+  check('HOME guest lang toggle hidden', doc.getElementById('langToggle').hidden === true);
+  check('HOME guest no auth slot', doc.getElementById('srAuthSlot') === null);
+  check('HOME guest no admin link', doc.querySelector('.sr-admin-link') === null);
+  // No clutter: no 5-button dashboard visible, no units notice, no long boxes.
+  check('HOME guest no 5 buttons visible', doc.getElementById('signedInHome').hidden === true && doc.querySelectorAll('#signedInHome .big-btn').length === 5);
+  check('HOME guest no units notice visible', doc.querySelector('#guestLanding .notice') === null);
+  check('HOME guest no design grid', doc.getElementById('grid') === null && doc.querySelectorAll('.card').length === 0);
   check('HOME net status element', !!doc.getElementById('netStatus'));
   check('HOME offline banner element', !!doc.getElementById('offlineBanner'));
-  const navHome = [...doc.querySelectorAll('.nav-link')].find((a) => a.getAttribute('data-i18n') === 'nav.home');
-  check('HOME nav home (bn)', navHome && navHome.textContent === 'হোম', navHome?.textContent);
-  check('HOME first button (bn)', buttons[0]?.querySelector('.t')?.textContent === 'সব ডিজাইন', buttons[0]?.querySelector('.t')?.textContent);
-  // BN -> EN toggle
+  // Popular designs: 6 cards, each linking to a design detail page.
+  const popular = doc.querySelectorAll('.popular-card');
+  check('HOME guest 6 popular cards', popular.length === 6, `${popular.length} found`);
+  check('HOME guest popular links', [...popular].every((c) => c.getAttribute('href')?.startsWith('/design.html?id=')), popular[0]?.getAttribute('href'));
+  check('HOME guest popular names (en)', popular[0]?.querySelector('.popular-name')?.textContent === 'Bed 889', popular[0]?.querySelector('.popular-name')?.textContent);
+  // Hero title: gold Montserrat Bold, bigger than before (40px desktop).
+  const title = doc.getElementById('homeTitle');
+  const cs = home.window.getComputedStyle(title);
+  check('HOME title font Montserrat', cs.fontFamily.includes('Montserrat'), cs.fontFamily);
+  check('HOME title weight 700', String(cs.fontWeight) === '700', cs.fontWeight);
+  check('HOME title size >=38px desktop', parseFloat(cs.fontSize) >= 38, cs.fontSize);
+  // jsdom may not resolve var(--gold) in computed color; accept either the
+  // resolved gold or the variable, and verify the variable's value in CSS.
+  check('HOME title gold', cs.color === 'rgb(197, 161, 91)' || cs.color === 'var(--gold)', cs.color);
+  // Bengali still reachable: SR_SET_LANG('bn') flips the landing strings.
+  home.window.SR_SET_LANG('bn');
+  await sleep(200);
+  check('HOME landing flips to BN', signupBtn?.textContent === 'অ্যাকাউন্ট খুলুন', signupBtn?.textContent);
+  check('HOME landing popular flips to BN', doc.querySelector('#guestLanding .section-title')?.textContent === 'জনপ্রিয় ডিজাইন', doc.querySelector('#guestLanding .section-title')?.textContent);
+  check('HOME landing popular names flip to BN', popular[0]?.querySelector('.popular-name')?.textContent === 'খাট ৮৮৯', popular[0]?.querySelector('.popular-name')?.textContent);
+  home.window.close();
+}
+
+// --- Home (/) signed in: dashboard + nav appear ---
+// Register-or-login (idempotent across re-runs: a re-run finds the user
+// already registered and logs in instead of failing on a duplicate).
+async function registerOrLogin(body) {
+  let r = await fetch(BASE + '/api/auth/register', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  }).then((x) => x.json());
+  if (!r.token) {
+    r = await fetch(BASE + '/api/auth/login', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ identifier: body.email || body.username, password: body.password }),
+    }).then((x) => x.json());
+  }
+  return r.token;
+}
+async function loadAuthedHome(token) {
+  const dom = await JSDOM.fromURL(BASE + '/', {
+    runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true,
+    beforeParse(window) {
+      window.fetch = (input, init) => fetch(new URL(input, window.location.href), init);
+      window.localStorage.setItem('sr-cnc-token', token);
+    },
+  });
+  await sleep(3000);
+  return dom;
+}
+{
+  const token = await registerOrLogin({ displayName: 'Smoke User', username: 'smokeuser1', password: 'SmokePass123', email: 'smokeuser1@example.com' });
+  check('SMOKE user registered/logged in', typeof token === 'string' && token.length > 10);
+  const dom = await loadAuthedHome(token);
+  const doc = dom.window.document;
+  check('HOME signed-in dashboard visible', doc.getElementById('signedInHome').hidden === false);
+  check('HOME signed-in landing hidden', doc.getElementById('guestLanding').hidden === true);
+  check('HOME signed-in footer visible', doc.getElementById('siteFooter').hidden === false);
+  const buttons = doc.querySelectorAll('.home-actions .big-btn');
+  check('HOME signed-in 5 buttons', buttons.length === 5, `${buttons.length} found`);
+  check('HOME signed-in first button (en)', buttons[0]?.querySelector('.t')?.textContent === 'All Designs', buttons[0]?.querySelector('.t')?.textContent);
+  check('HOME signed-in nav links visible', [...doc.querySelectorAll('.topbar .nav-link')].every((a) => a.hidden === false), `${doc.querySelectorAll('.topbar .nav-link').length} nav links`);
+  check('HOME signed-in lang toggle visible', doc.getElementById('langToggle').hidden === false);
+  check('HOME signed-in auth slot shows user', doc.getElementById('srAuthSlot')?.textContent.includes('Smoke User'), doc.getElementById('srAuthSlot')?.textContent);
+  check('HOME non-admin has NO admin link', doc.querySelector('.sr-admin-link') === null);
+  // EN -> BN toggle (the real button, now visible after login). After the
+  // switch to Bengali the button reads 'English' (tap to go back).
   doc.getElementById('langToggle').click();
   await sleep(400);
-  check('HOME nav home (en)', navHome && navHome.textContent === 'Home', navHome?.textContent);
-  check('HOME first button (en)', buttons[0]?.querySelector('.t')?.textContent === 'All Designs', buttons[0]?.querySelector('.t')?.textContent);
-  check('HOME toggle button now', doc.getElementById('langToggle').textContent === 'বাংলা', doc.getElementById('langToggle').textContent);
-  home.window.close();
+  check('HOME toggle flips dashboard to BN', buttons[0]?.querySelector('.t')?.textContent === 'সব ডিজাইন', buttons[0]?.querySelector('.t')?.textContent);
+  check('HOME toggle button now', doc.getElementById('langToggle').textContent === 'English', doc.getElementById('langToggle').textContent);
+  dom.window.close();
+}
+
+// --- Home (/) signed in as ADMIN: Admin entrance link appears ---
+// The Admin allowlist is the owner's identity, which other local runs
+// may already own with an unknown password — so seed a dedicated Admin
+// + session directly in LOCAL D1 (same precedent as verify-phase5.sh's
+// direct INSERT for its passwordless user) and load the home with that
+// session token. Only on localhost; otherwise SKIP, never FAIL.
+{
+  let adminToken = null;
+  const host = new URL(BASE).hostname;
+  if (host === 'localhost' || host === '127.0.0.1') {
+    try {
+      execSync(
+        `npx wrangler d1 execute sr-cnc-expert --local --command="INSERT INTO users (id, email, username, display_name, phone, password_hash, is_admin) VALUES ('smoke-admin-1', 'smoke-admin@example.com', 'smokeadmin1', 'Smoke Admin', NULL, NULL, 1) ON CONFLICT(id) DO NOTHING; INSERT INTO sessions (id, user_id, device_label) VALUES ('smoke-admin-session-token', 'smoke-admin-1', 'smoke test') ON CONFLICT(id) DO NOTHING;"`,
+        { stdio: 'pipe' },
+      );
+      adminToken = 'smoke-admin-session-token';
+    } catch (e) { /* fall through to SKIP */ }
+  }
+  if (!adminToken) {
+    console.log('SKIP  HOME admin entrance link (no local D1 seed available)');
+  } else {
+    const dom = await loadAuthedHome(adminToken);
+    const doc = dom.window.document;
+    check('HOME admin badge shown', doc.getElementById('srAuthSlot')?.textContent.includes('👑 Admin'), doc.getElementById('srAuthSlot')?.textContent);
+    const adminLink = doc.querySelector('.sr-admin-link');
+    check('HOME admin entrance link present', !!adminLink);
+    check('HOME admin entrance link href', adminLink?.getAttribute('href') === '/admin.html', adminLink?.getAttribute('href'));
+    check('HOME admin entrance link text (en)', adminLink?.textContent.includes('Admin'), adminLink?.textContent);
+    dom.window.close();
+  }
 }
 
 // --- Library (/library) ---
@@ -53,11 +172,11 @@ async function loadPage(path) {
   const lib = await loadPage('/library');
   const doc = lib.window.document;
   const h1 = doc.querySelector('.page-title');
-  check('LIBRARY h1 (bn)', h1 && h1.textContent === 'ডিজাইন লাইব্রেরি', h1?.textContent);
+  check('LIBRARY h1 (en, default)', h1 && h1.textContent === 'Design Library', h1?.textContent);
   check('LIBRARY h1 is not the raw key (auth.js fix)', h1 && h1.textContent !== 'home.title');
   const cards = doc.querySelectorAll('#grid .card');
   check('LIBRARY 18 cards', cards.length === 18, `${cards.length} found`);
-  check('LIBRARY count line (bn)', doc.getElementById('count').textContent.includes('১৮টি ডিজাইন'), doc.getElementById('count').textContent);
+  check('LIBRARY count line (en)', doc.getElementById('count').textContent.includes('18 designs'), doc.getElementById('count').textContent);
   check('LIBRARY first card href', cards[0]?.getAttribute('href')?.startsWith('/design?id='), cards[0]?.getAttribute('href'));
   check('LIBRARY chips', doc.querySelectorAll('#chips .chip').length === 8, `${doc.querySelectorAll('#chips .chip').length} chips (All + 7)`);
   // search খাট -> 8
@@ -71,11 +190,11 @@ async function loadPage(path) {
   search.dispatchEvent(new lib.window.Event('input', { bubbles: true }));
   await sleep(200);
   check('LIBRARY search cleared -> 18', doc.querySelectorAll('#grid .card').length === 18, `${doc.querySelectorAll('#grid .card').length} found`);
-  // BN -> EN toggle
+  // EN -> BN toggle
   doc.getElementById('langToggle').click();
   await sleep(400);
-  check('LIBRARY h1 (en)', h1.textContent === 'Design Library', h1.textContent);
-  check('LIBRARY count line (en)', doc.getElementById('count').textContent.includes('18 designs'), doc.getElementById('count').textContent);
+  check('LIBRARY h1 (bn)', h1.textContent === 'ডিজাইন লাইব্রেরি', h1.textContent);
+  check('LIBRARY count line (bn)', doc.getElementById('count').textContent.includes('১৮টি ডিজাইন'), doc.getElementById('count').textContent);
   lib.window.close();
 }
 
@@ -109,9 +228,20 @@ async function loadPage(path) {
   const login = await loadPage('/login');
   const doc = login.window.document;
   const h1 = doc.querySelector('h1');
-  check('LOGIN h1 (bn)', h1 && h1.textContent === 'সাইন ইন / অ্যাকাউন্ট', h1?.textContent);
+  check('LOGIN h1 (en, default)', h1 && h1.textContent === 'Sign In / Account', h1?.textContent);
   check('LOGIN signin form present', !!doc.getElementById('signinForm'));
   check('LOGIN signup form present', !!doc.getElementById('signupForm'));
+  check('LOGIN google button present', !!doc.getElementById('googleLoginBtn'));
+  check('LOGIN google button (en)', doc.getElementById('googleLoginBtn')?.textContent.includes('Continue with Google'), doc.getElementById('googleLoginBtn')?.textContent?.trim());
+  login.window.close();
+}
+
+// --- Login ?tab=signup preselects the signup tab ---
+{
+  const login = await loadPage('/login?tab=signup');
+  const doc = login.window.document;
+  check('LOGIN ?tab=signup shows signup', login.window.document.getElementById('signupForm').hidden === false);
+  check('LOGIN ?tab=signup hides signin', login.window.document.getElementById('signinForm').hidden === true);
   login.window.close();
 }
 
@@ -120,14 +250,14 @@ async function loadPage(path) {
   const adm = await loadPage('/admin');
   const doc = adm.window.document;
   const gate = doc.getElementById('gateNote');
-  check('ADMIN guest gate shows sign-in', gate && gate.textContent.includes('সাইন ইন'), gate?.textContent?.trim());
+  check('ADMIN guest gate shows sign-in (en)', gate && gate.textContent.includes('Sign in'), gate?.textContent?.trim());
   check('ADMIN guest dashboard hidden', doc.getElementById('dashboard').hidden === true);
   check('ADMIN guest queue empty (no data fetched)', doc.getElementById('queueList').children.length === 0);
   // Regression (Phase 5): the gate link is dynamic — a language toggle
   // (SR_SET_LANG re-render) must NOT wipe it back to the loading text.
   doc.getElementById('langToggle').click();
   await sleep(400);
-  check('ADMIN guest gate survives EN toggle', gate && gate.textContent.includes('Sign in'), gate?.textContent?.trim());
+  check('ADMIN guest gate survives BN toggle', gate && gate.textContent.includes('সাইন ইন'), gate?.textContent?.trim());
   adm.window.close();
 }
 
@@ -137,7 +267,7 @@ async function loadPage(path) {
   const doc = teach.window.document;
   check('TEACH guest gate visible', doc.getElementById('adminGate').hidden === false);
   check('TEACH guest main hidden', doc.getElementById('teachMain').hidden === true);
-  check('TEACH guest gate text', doc.getElementById('adminGate').textContent.includes('শুধুমাত্র অ্যাডমিন'), doc.getElementById('adminGate').textContent.trim().slice(0, 50));
+  check('TEACH guest gate text (en)', doc.getElementById('adminGate').textContent.includes('Only the Admin'), doc.getElementById('adminGate').textContent.trim().slice(0, 50));
   teach.window.close();
 }
 
@@ -145,15 +275,16 @@ async function loadPage(path) {
 {
   // SW cache version served to clients.
   const sw = await (await fetch(BASE + '/sw.js')).text();
-  check('SW cache is v6', sw.includes('sr-cnc-expert-v6'), sw.match(/sr-cnc-expert-v\d+/)?.[0]);
-  check('SW does not reference v5 cache', !sw.includes('sr-cnc-expert-v5'));
+  check('SW cache is v8', sw.includes('sr-cnc-expert-v8'), sw.match(/sr-cnc-expert-v\d+/)?.[0]);
+  check('SW does not reference v7 cache', !sw.includes('sr-cnc-expert-v7'));
   // Header + hero on a fresh home load.
   const home = await loadPage('/');
   const doc = home.window.document;
   const logo = doc.querySelector('header.topbar img.logo');
   check('HEADER logo is final emblem', logo?.getAttribute('src') === '/assets/brand/logo-final.webp', logo?.getAttribute('src'));
-  const mobSrc = doc.querySelector('.hero picture source');
-  check('HERO mobile banner source', mobSrc?.getAttribute('srcset') === '/assets/brand/banner-mobile-final.webp', mobSrc?.getAttribute('srcset'));
+  // The owner's original banner is used on all screens, fully visible —
+  // no recomposed mobile banner source any more (bc8cf15).
+  check('HERO has no mobile banner source', doc.querySelector('.hero picture source') === null);
   const heroImg = doc.querySelector('.hero img');
   check('HERO desktop banner', heroImg?.getAttribute('src') === '/assets/brand/banner-final.webp', heroImg?.getAttribute('src'));
   check('HOME no Explore button', !doc.body.textContent.includes('Explore'), 'no "Explore" text on home');
@@ -161,6 +292,12 @@ async function loadPage(path) {
   check('HOME no design cards', doc.querySelectorAll('.card').length === 0);
   const css = await (await fetch(BASE + '/css/app.css')).text();
   check('HEADER logo height 56px', css.includes('.topbar .logo { height: 56px'), 'css .logo height');
+  // Home title (2026-12-03 refinement): gold Montserrat Bold, 40px
+  // desktop / 30px mobile — verified at the CSS-rule level (jsdom does
+  // not evaluate media queries, so the mobile size is checked here).
+  check('CSS --gold is #C5A15B', css.includes('--gold: #C5A15B'));
+  check('CSS home-title Montserrat Bold 40px gold', /\.home-title\s*\{[^}]*font-family:\s*'Montserrat'[^}]*font-weight:\s*700[^}]*font-size:\s*40px[^}]*color:\s*var\(--gold\)/.test(css), '.home-title rule');
+  check('CSS home-title 30px mobile', /@media \(max-width: 640px\)\s*\{\s*\.home-title\s*\{\s*font-size:\s*30px/.test(css), 'mobile media query');
   home.window.close();
   // Library cards: rounded measurements, no long decimals.
   const lib = await loadPage('/library');

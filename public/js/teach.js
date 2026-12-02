@@ -11,8 +11,8 @@
 
 'use strict';
 
-var TEACH_LANG = localStorage.getItem('sr-cnc-lang') || 'bn';
-if (TEACH_LANG !== 'bn' && TEACH_LANG !== 'en') TEACH_LANG = 'bn';
+var TEACH_LANG = localStorage.getItem('sr-cnc-lang') || 'en';
+if (TEACH_LANG !== 'bn' && TEACH_LANG !== 'en') TEACH_LANG = 'en';
 
 // Read from the consolidated table (public/js/i18n.js).
 function T(key) {
@@ -25,8 +25,8 @@ function applyLang() {
   // dynamic list. NOTE: do NOT call SR_SET_LANG here — SR_SET_LANG
   // dispatches 'sr-lang-changed', which calls applyLang, which would
   // loop forever.
-  TEACH_LANG = window.SR_LANG || localStorage.getItem('sr-cnc-lang') || 'bn';
-  if (TEACH_LANG !== 'bn' && TEACH_LANG !== 'en') TEACH_LANG = 'bn';
+  TEACH_LANG = window.SR_LANG || localStorage.getItem('sr-cnc-lang') || 'en';
+  if (TEACH_LANG !== 'bn' && TEACH_LANG !== 'en') TEACH_LANG = 'en';
   renderList(); // re-render dynamic list labels in the new language
 }
 
