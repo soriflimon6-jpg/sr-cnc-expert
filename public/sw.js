@@ -2,15 +2,12 @@
 // App shell + static previews are cached for offline viewing (view-only).
 // API responses are network-first and never cached (designs come from D1).
 // Offline: NO download, NO upload, NO sharing — view only (owner rule).
-// Cache version bumped to v6 (2026-12-03): the Phase 5 deploy went out
-// while owners still had the old service worker, so phones kept serving
-// the cached Phase 1 HTML (old navy banner, Explore button, library on
-// home). v6 forces every client to drop the old cache and fetch the
-// current Phase 5 pages + the Y-flipped preview SVGs. Deleted files
-// (/js/app.js) and stale brand paths (logo-gold-on-navy.svg,
-// banner-approved.webp, banner-mobile.jpg) are NOT cached — the old
-// cache is wiped on activate.
-const CACHE = 'sr-cnc-expert-v6';
+// Cache version bumped to v7 (2026-12-03): the owner asked for his
+// ORIGINAL generated banner on every screen (mobile included, fully
+// visible) — the recomposed mobile banner is retired, so v7 drops it
+// from the cache and serves banner-final.webp everywhere. v6 had fixed
+// the Phase 1 cache staleness; v7 does the same for this banner change.
+const CACHE = 'sr-cnc-expert-v7';
 const SHELL = [
   '/',
   '/index.html',
@@ -37,7 +34,6 @@ const SHELL = [
   '/manifest.webmanifest',
   '/assets/brand/logo-final.webp',
   '/assets/brand/banner-final.webp',
-  '/assets/brand/banner-mobile-final.webp',
   '/assets/brand/founder-portrait.webp',
   '/assets/brand/favicon.png',
   '/assets/brand/icon-192.png',
