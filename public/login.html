@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SR CNC EXPERT — সাইন ইন</title>
+  <meta name="description" content="SR CNC EXPERT — সাইন ইন / অ্যাকাউন্ট খুলুন।">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" href="/assets/brand/favicon.png">
+  <meta name="theme-color" content="#111B2B">
+  <link rel="stylesheet" href="/css/app.css">
+  <style>
+    /* Login-page-only styles (brand variables come from /css/app.css). */
+    .auth-card {
+      max-width: 480px; margin: 32px auto; background: var(--white);
+      border: 1px solid var(--border); border-radius: 12px; padding: 24px;
+      box-shadow: 0 4px 24px rgba(17, 27, 43, 0.08);
+    }
+    .auth-card h1 { font-size: 24px; margin: 0 0 4px; color: var(--navy); }
+    .auth-card .page-sub { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+    .tabs button {
+      flex: 1; padding: 10px; font: inherit; font-weight: 600; cursor: pointer;
+      background: var(--ivory); color: var(--navy);
+      border: 1px solid var(--border); border-radius: 8px;
+    }
+    .tabs button.active { background: var(--navy); color: var(--gold); border-color: var(--navy); }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+    .field input {
+      width: 100%; padding: 10px 12px; font: inherit; font-size: 16px;
+      border: 1px solid var(--border); border-radius: 8px; background: var(--white);
+    }
+    .field input:focus { outline: 2px solid var(--gold); border-color: var(--gold); }
+    .btn-primary {
+      width: 100%; padding: 12px; font: inherit; font-weight: 700; cursor: pointer;
+      background: var(--gold); color: var(--navy); border: none; border-radius: 8px;
+    }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+    .auth-msg { margin: 12px 0 0; font-size: 14px; }
+    .auth-msg.error { color: var(--error); }
+    .auth-msg.ok { color: var(--success); }
+    .auth-links { margin-top: 16px; text-align: center; font-size: 14px; }
+    .auth-links a { color: var(--navy); }
+    .firstpw { margin-top: 20px; border-top: 1px solid var(--border); padding-top: 16px; }
+    .firstpw h2 { font-size: 18px; margin: 0 0 4px; }
+    .firstpw p { font-size: 14px; color: var(--muted); margin: 0 0 14px; }
+    .back-link { display: inline-block; margin-top: 16px; }
+    /* Header auth slot injected by /js/auth.js */
+    .sr-auth-slot { display: flex; align-items: center; gap: 8px; }
+    .sr-auth-user { display: flex; align-items: center; gap: 8px; }
+    .sr-admin-badge {
+      background: var(--gold); color: var(--navy); font-weight: 700; font-size: 13px;
+      padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+    }
+    button.sr-auth-logout { background: none; border: none; cursor: pointer; font: inherit; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="/"><img class="logo" src="/assets/brand/logo-gold-on-navy.svg" alt="SR CNC EXPERT logo"></a>
+    <div>
+      <a class="brand-name" href="/">SR CNC EXPERT</a>
+      <div class="brand-sub">AI-Powered Furniture Design &amp; CNC Engineering</div>
+    </div>
+    <div class="spacer"></div>
+    <a class="nav-link" href="/" data-i18n="nav.home">হোম</a>
+    <a class="nav-link" href="/" data-i18n="nav.library">ডিজাইন লাইব্রেরি</a>
+    <button class="lang-toggle" id="langToggle" type="button">English</button>
+  </header>
+
+  <main class="wrap">
+    <div class="auth-card">
+      <h1 data-i18n="auth.title">সাইন ইন / অ্যাকাউন্ট</h1>
+      <p class="page-sub" data-i18n="auth.sub">ডিজাইন সংরক্ষণ, প্রজেক্ট ও অ্যাডমিন কাজের জন্য সাইন ইন করুন।</p>
+
+      <div class="tabs" role="tablist">
+        <button type="button" id="tabSignin" class="active" role="tab" aria-selected="true" data-i18n="auth.tab.signin">সাইন ইন</button>
+        <button type="button" id="tabSignup" role="tab" aria-selected="false" data-i18n="auth.tab.signup">অ্যাকাউন্ট খুলুন</button>
+      </div>
+
+      <form id="signinForm" novalidate>
+        <div class="field">
+          <label for="signinIdentifier" data-i18n="auth.identifier">ইউজারনেম বা জিমেইল</label>
+          <input id="signinIdentifier" type="text" autocomplete="username" required
+            data-i18n-ph="auth.identifier.ph" placeholder="যেমন: srlimonsharif বা soriflimon6@gmail.com">
+        </div>
+        <div class="field">
+          <label for="signinPassword" data-i18n="auth.password">পাসওয়ার্ড</label>
+          <input id="signinPassword" type="password" autocomplete="current-password" required
+            data-i18n-ph="auth.password.ph" placeholder="পাসওয়ার্ড দিন">
+        </div>
+        <button class="btn-primary" type="submit" data-i18n="auth.signin.btn">সাইন ইন করুন</button>
+        <p class="auth-msg" id="signinMsg" role="status" aria-live="polite"></p>
+      </form>
+
+      <form id="signupForm" hidden novalidate>
+        <div class="field">
+          <label for="signupName" data-i18n="auth.name">নাম</label>
+          <input id="signupName" type="text" autocomplete="name" required
+            data-i18n-ph="auth.name.ph" placeholder="আপনার নাম">
+        </div>
+        <div class="field">
+          <label for="signupUsername" data-i18n="auth.username">ইউজারনেম</label>
+          <input id="signupUsername" type="text" autocomplete="username" required
+            data-i18n-ph="auth.username.ph" placeholder="যেমন: rahim123 (@ ব্যবহার করা যাবে না)">
+        </div>
+        <div class="field">
+          <label for="signupPassword" data-i18n="auth.password">পাসওয়ার্ড</label>
+          <input id="signupPassword" type="password" autocomplete="new-password" required minlength="6"
+            data-i18n-ph="auth.new.password.ph" placeholder="কমপক্ষে ৬ অক্ষর">
+        </div>
+        <div class="field">
+          <label for="signupEmail" data-i18n="auth.email">জিমেইল (ঐচ্ছিক)</label>
+          <input id="signupEmail" type="email" autocomplete="email"
+            data-i18n-ph="auth.email.ph" placeholder="যেমন: rahim@gmail.com">
+        </div>
+        <div class="field">
+          <label for="signupPhone" data-i18n="auth.phone">ফোন (ঐচ্ছিক)</label>
+          <input id="signupPhone" type="tel" autocomplete="tel"
+            data-i18n-ph="auth.phone.ph" placeholder="যেমন: 01700000000">
+        </div>
+        <button class="btn-primary" type="submit" data-i18n="auth.signup.btn">অ্যাকাউন্ট খুলুন</button>
+        <p class="auth-msg" id="signupMsg" role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="auth-links">
+        <a href="#" id="firstpwLink" data-i18n="auth.firstpw.link">প্রথমবার পাসওয়ার্ড সেট করুন</a>
+      </div>
+
+      <section class="firstpw" id="firstpwSection" hidden>
+        <h2 data-i18n="auth.firstpw.title">প্রথমবার পাসওয়ার্ড সেট করুন</h2>
+        <p data-i18n="auth.firstpw.note">যে অ্যাকাউন্টে এখনো পাসওয়ার্ড সেট করা হয়নি, সেটির জন্য অ্যাডমিন পিন দিয়ে নতুন পাসওয়ার্ড সেট করুন।</p>
+        <form id="firstpwForm" novalidate>
+          <div class="field">
+            <label for="firstpwIdentifier" data-i18n="auth.identifier">ইউজারনেম বা জিমেইল</label>
+            <input id="firstpwIdentifier" type="text" autocomplete="username" required
+              data-i18n-ph="auth.identifier.ph" placeholder="যেমন: srlimonsharif বা soriflimon6@gmail.com">
+          </div>
+          <div class="field">
+            <label for="firstpwPin" data-i18n="auth.pin">অ্যাডমিন পিন (৬ সংখ্যা)</label>
+            <input id="firstpwPin" type="password" inputmode="numeric" autocomplete="off" required
+              pattern="[0-9]{6}" maxlength="6" data-i18n-ph="auth.pin.ph" placeholder="৬ সংখ্যার পিন">
+          </div>
+          <div class="field">
+            <label for="firstpwNewPassword" data-i18n="auth.new.password">নতুন পাসওয়ার্ড</label>
+            <input id="firstpwNewPassword" type="password" autocomplete="new-password" required minlength="6"
+              data-i18n-ph="auth.new.password.ph" placeholder="কমপক্ষে ৬ অক্ষর">
+          </div>
+          <button class="btn-primary" type="submit" data-i18n="auth.firstpw.btn">পাসওয়ার্ড সেট করুন</button>
+          <p class="auth-msg" id="firstpwMsg" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </div>
+
+    <p style="text-align:center"><a class="back-link" href="/" data-i18n="auth.back.library">← লাইব্রেরিতে ফিরুন</a></p>
+  </main>
+
+  <script src="/js/auth.js"></script>
+</body>
+</html>

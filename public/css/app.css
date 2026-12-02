@@ -122,6 +122,21 @@ h1, h2, h3 { font-family: 'Sabbir Ashalota 2', 'Hind Siliguri', sans-serif; font
 .page-sub { color: var(--muted); margin: 0 0 16px; }
 .section-title { font-size: 24px; margin: 24px 0 10px; }
 
+/* Founder — About section only. Portrait appears in the banner and here, nowhere else. */
+.founder {
+  display: flex; gap: 16px; align-items: center;
+  background: var(--navy); border: 2px solid var(--gold); border-radius: 12px;
+  padding: 16px; margin: 16px 0;
+}
+.founder img { width: 120px; height: auto; border-radius: 8px; border: 1px solid var(--gold); flex: none; }
+.founder figcaption { display: flex; flex-direction: column; gap: 2px; }
+.founder figcaption strong { color: var(--gold); font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 18px; }
+.founder figcaption span { color: var(--silver); font-size: 15px; }
+@media (max-width: 560px) {
+  .founder { flex-direction: column; text-align: center; }
+  .founder img { width: 160px; }
+}
+
 /* Notices */
 .notice {
   border: 1px solid var(--border); border-left: 4px solid var(--warning);
